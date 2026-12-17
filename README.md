@@ -1,5 +1,7 @@
 # Lecture and transcript grabber because i skip all my classes 
 
+https://usagibrandon.github.io/lecture-grabber/
+
 Two bookmark buttons and nothing else:
 
 - **Get transcripts** (Panopto): every lecture's captions as Markdown, in one zip.
