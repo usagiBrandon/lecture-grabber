@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture Grabber: transcripts and slides</title>
+<meta name="description" content="Download every Panopto lecture transcript and every Canvas slide deck, each as one zip.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Crect x='7' y='21' width='18' height='4' fill='%230055b7'/%3E%3Cpath d='M16 6v11m-5-5 5 5 5-5' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#000;--ink:#fff;--muted:#8d8d8d;--line:#262626;--card:#0b0b0b;--red:#0055b7;--red-ink:#fff;--blue-text:#40b4e5;color-scheme:dark}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter Tight",ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,5vw,64px)}
+  a{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:3px}
+  ::selection{background:var(--red);color:#fff}
+  .red{color:var(--blue-text)}
+  code,kbd{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:#1a1a1a;border:1px solid var(--line);padding:1px 6px;border-radius:3px}
+
+  /* hero */
+  .hero{padding-top:36px}
+  .mark{font-weight:600;font-size:20px;letter-spacing:.01em;text-transform:uppercase;display:flex;align-items:center;gap:0}
+  .mark i{display:inline-block;width:26px;height:2px;background:var(--blue-text);margin:0 3px}
+  .hero-body{padding:clamp(48px,8vw,96px) 0 clamp(36px,5vw,56px)}
+  h1{font-weight:600;font-size:clamp(34px,4.8vw,60px);line-height:1.06;letter-spacing:-.03em;margin:0;max-width:18ch}
+  h1 .bar{display:inline-block;width:.95em;height:.1em;background:var(--blue-text);vertical-align:baseline;margin-left:.15em}
+  .lede{font-size:clamp(17px,1.6vw,21px);line-height:1.45;margin:clamp(24px,4vw,44px) 0 0 auto;max-width:30ch;padding-left:0}
+  @media (min-width:860px){.lede{margin-left:50%}}
+
+  /* sections */
+  section.main{padding:36px 0 90px}
+  .note{border-left:3px solid var(--blue-text);padding:4px 0 4px 16px;color:#d6d6d6;margin:0 0 36px;max-width:60ch}
+  .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 48px;border-top:1px solid var(--line);padding:44px 0 48px;scroll-margin-top:20px}
+  .step-head{display:block}
+  .num{font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--blue-text);margin-bottom:12px;font-variant-numeric:tabular-nums}
+  .who{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  h3{font-weight:600;font-size:clamp(26px,3vw,38px);line-height:1.08;letter-spacing:-.025em;margin:0}
+  .step ol,.step ul{margin:0;padding-left:22px}
+  .step li{margin:0 0 12px;color:#e6e6e6}
+  .step li::marker{color:var(--blue-text);font-weight:600}
+  .call{padding:12px 0 0;margin:14px 0 0;font-size:15.5px;color:var(--muted);border-top:1px solid var(--line)}
+  .call b{color:var(--ink);font-weight:600}
+  .call.warn b{color:var(--blue-text)}
+  @media (max-width:760px){.step{grid-template-columns:1fr;padding:34px 0 38px}}
+
+  .bms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 6px}
+  .bmw{display:flex;flex-direction:column;gap:8px}
+  .bm{display:flex;align-items:center;justify-content:center;min-height:76px;background:var(--red);color:var(--red-ink);text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.01em;padding:18px 24px;border-radius:6px;border:1px solid #2a7be0;cursor:grab;user-select:none;transition:background .15s,transform .15s;box-shadow:0 8px 24px rgba(0,85,183,.35)}
+  .bm:hover{background:#0a63cf;transform:translateY(-2px)}
+  .bmw small{font-size:14px;color:var(--muted);text-align:center}
+  .bm:active{cursor:grabbing}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=url]{flex:1;min-width:0;padding:13px 14px;border:1px solid #3a3a3a;border-radius:2px;background:#0b0b0b;color:var(--ink);font:inherit;font-size:16px}
+  input::placeholder{color:#6f6f6f}
+  input:focus,.bm:focus-visible,button:focus-visible,.drop:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  button.solid{padding:13px 20px;border:0;border-radius:2px;background:var(--ink);color:#000;font:inherit;font-weight:600;cursor:pointer}
+  button.solid:disabled{opacity:.3;cursor:default}
+  .msg{font-size:14.5px;margin:8px 0 0;min-height:1.2em;color:var(--muted)}
+  .msg.err{color:#ff8a80}
+
+  /* drag illustration */
+  .demo{border:1px solid var(--line);overflow:hidden;margin:20px 0 6px;font-size:13px;background:#070707}
+  .demo .chrome{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .demo .dot{width:9px;height:9px;border-radius:50%;background:#2c2c2c}
+  .demo .addr{flex:1;background:#141414;padding:3px 10px;color:var(--muted)}
+  .demo .bar{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);min-height:34px;align-items:center}
+  .demo .chip{background:#141414;border:1px solid var(--line);padding:2px 9px;white-space:nowrap;color:#bdbdbd}
+  .demo .chip.new{border-color:var(--blue-text);color:#fff;font-weight:600;animation:pop 3.2s ease-in-out infinite}
+  .demo .body{padding:16px 10px 18px;position:relative;height:70px}
+  .demo .drag{position:absolute;left:30px;top:22px;background:var(--red);color:#fff;padding:4px 12px;font-weight:600;animation:drag 3.2s ease-in-out infinite}
+  @keyframes drag{0%,15%{transform:translate(0,0);opacity:1}55%{transform:translate(150px,-62px);opacity:.9}60%,100%{transform:translate(150px,-62px);opacity:0}}
+  @keyframes pop{0%,55%{opacity:0}62%,100%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.demo .drag{animation:none;opacity:.3}.demo .chip.new{animation:none}html{scroll-behavior:auto}}
+
+  /* tabs */
+  .tabs{display:flex;gap:clamp(20px,4vw,40px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  .tab{color:var(--muted);text-decoration:none;font-weight:600;font-size:clamp(16px,1.6vw,19px);padding:18px 0 16px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tab span{color:var(--blue-text);font-size:.8em;margin-right:8px;font-variant-numeric:tabular-nums}
+  .tab:hover{color:#fff}
+  .tab[aria-selected=true]{color:#fff;border-bottom-color:var(--blue-text)}
+  [hidden]{display:none!important}
+
+  /* "how do I study" link */
+  .next{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:26px 0 0;padding:22px 24px;border:1px solid #1f4f86;background:linear-gradient(120deg,rgba(0,85,183,.28),rgba(0,85,183,.06));border-radius:6px;text-decoration:none;color:#fff;transition:border-color .15s,transform .15s}
+  .next:hover{border-color:var(--blue-text);transform:translateY(-2px)}
+  .next b{display:block;font-size:clamp(19px,2vw,23px);letter-spacing:-.015em;line-height:1.2}
+  .next small{display:block;color:#a9c4e4;font-size:14.5px;margin-top:4px}
+  .next .arr{font-size:28px;color:var(--blue-text);flex:none}
+
+  /* study page */
+  .intro{font-size:clamp(18px,1.8vw,22px);line-height:1.5;color:#e6e6e6;max-width:52ch;margin:0 0 8px}
+  .hint{color:var(--muted);font-size:15px;margin:10px 0 0}
+  .ptabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:8px;background:#0b0b0b;margin:0 0 22px;flex-wrap:wrap}
+  .ptabs button{flex:1;min-width:max-content;background:none;border:0;border-radius:5px;color:var(--muted);font:600 15.5px "Inter Tight",system-ui,sans-serif;padding:11px 16px;cursor:pointer;transition:background .15s,color .15s}
+  .ptabs button:hover{color:#fff}
+  .ptabs button[aria-selected=true]{background:var(--red);color:#fff}
+  .ppanel ol{margin-bottom:4px}
+  .prompt{position:relative;margin:4px 0 0}
+  .prompt pre{margin:0;white-space:pre-wrap;word-wrap:break-word;background:#0b0b0b;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;padding:22px 22px 22px;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e8e8;max-height:460px;overflow:auto}
+  .copy{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;border:0;border-radius:4px;font:600 14px "Inter Tight",system-ui,sans-serif;padding:8px 14px;cursor:pointer}
+  .copy:hover{background:#0a63cf}
+  .tries{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .tries li{margin:0}
+  .q{position:relative;display:block;width:100%;text-align:left;background:#080c12;border:1px solid #1c2a3c;border-radius:6px;padding:16px 80px 16px 20px;color:#e8eef6;font:500 italic 16.5px/1.45 "Inter Tight",system-ui,sans-serif;cursor:pointer;transition:border-color .15s}
+  .q::after{content:"Copy";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;color:var(--muted)}
+  .q:hover{border-color:var(--blue-text)}
+  .q:hover::after{color:var(--blue-text)}
+  .q.done::after{content:"Copied ✓";color:var(--blue-text)}
+  /* ---------- walkthrough player ---------- */
+  .dm{margin:22px 0 6px;border:1px solid var(--line);border-radius:8px;background:#070707;overflow:hidden}
+  .dm-top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .dm-title{font-weight:600;font-size:14px;color:#cfcfcf;flex:1;min-width:140px}
+  .dm-ctl{background:none;border:1px solid #333;color:#ddd;border-radius:4px;font:600 13px "Inter Tight",system-ui,sans-serif;padding:5px 10px;cursor:pointer}
+  .dm-ctl:hover{border-color:var(--blue-text);color:#fff}
+  .dm-pick{display:flex;gap:6px;flex-wrap:wrap}
+  .dm-pick button{background:none;border:1px solid #333;color:var(--muted);border-radius:999px;font:600 13px "Inter Tight",system-ui,sans-serif;padding:5px 12px;cursor:pointer}
+  .dm-pick button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+  .dm-stage{position:relative;padding:14px;background:radial-gradient(120% 90% at 50% 0%,#0d1b2e,#070707 70%)}
+  .dm-win{position:relative;background:#fbfaf7;color:#1d1d1b;border-radius:8px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;height:330px}
+  .dm-chrome{display:flex;gap:6px;align-items:center;padding:7px 10px;background:#ecebe6;border-bottom:1px solid #dcdad3}
+  .dm-chrome i{width:9px;height:9px;border-radius:50%;background:#cfccc4}
+  .dm-addr{flex:1;background:#fff;border-radius:5px;padding:2px 10px;color:#77756f;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dm-bmbar{display:flex;gap:6px;padding:5px 10px;background:#f3f2ee;border-bottom:1px solid #dcdad3;font-size:12px}
+  .dm-bmbar span{padding:2px 8px;border-radius:4px;background:#fff;border:1px solid #e0ded7;white-space:nowrap}
+  .dm-bmbar .hot{border-color:#0055b7;color:#0055b7;font-weight:600}
+  .dm-screen{position:absolute;inset:0;top:var(--top,30px);overflow:hidden}
+  .dm-cur{position:absolute;left:60%;top:70%;width:20px;height:20px;z-index:20;pointer-events:none;transition:left .75s cubic-bezier(.5,0,.2,1),top .75s cubic-bezier(.5,0,.2,1)}
+  .dm-cur svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  .dm-ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #0055b7;z-index:19;pointer-events:none;opacity:0}
+  .dm-ring.go{animation:ring .5s ease-out}
+  @keyframes ring{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+  .dm .flash{outline:2px solid #0055b7;outline-offset:2px}
+  .dm-steps{list-style:none;margin:0;padding:6px 8px 10px;display:grid;gap:2px;counter-reset:dm}
+  .dm-steps li{counter-increment:dm;display:flex;gap:10px;align-items:baseline;padding:7px 8px;border-radius:4px;color:#8d8d8d;font-size:14.5px;cursor:pointer;transition:color .2s,background .2s}
+  .dm-steps li::before{content:counter(dm,decimal-leading-zero);font-size:12px;font-weight:600;color:#555;font-variant-numeric:tabular-nums}
+  .dm-steps li.on{color:#fff;background:#0f1622}
+  .dm-steps li.on::before{color:var(--blue-text)}
+  .dm-foot{padding:0 16px 12px;font-size:12.5px;color:#666}
+  /* mock app pieces */
+  .m-pad{padding:14px 16px}
+  .m-h{font-weight:700;font-size:16px;margin:0 0 8px}
+  .m-btn{display:inline-block;background:#fff;border:1px solid #d4d2cb;border-radius:6px;padding:4px 10px;font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
+  .m-btn.pri{background:#1d1d1b;color:#fff;border-color:#1d1d1b}
+  .m-btn.blue{background:#0055b7;color:#fff;border-color:#0055b7}
+  .m-row{display:flex;align-items:center;gap:8px;padding:3px 6px;font-size:12px;border-radius:4px}
+  .m-row .ck{width:12px;height:12px;border:1.5px solid #9a978f;border-radius:3px;flex:none;display:grid;place-items:center;font-size:9px;color:#fff}
+  .m-row .ck.on{background:#0055b7;border-color:#0055b7}
+  .m-row .ck.on::after{content:"✓"}
+  .m-row .mt{margin-left:auto;color:#8a877f;font-size:11px;white-space:nowrap}
+  .m-grp{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#77756f;margin:8px 6px 2px}
+  .m-modal{position:absolute;inset:14px 6% 14px;background:#fff;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+  .m-modal header{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #eee;font-weight:700}
+  .m-tools{padding:8px 12px 4px;border-bottom:1px solid #eee}
+  .m-list{padding:2px 8px;overflow:hidden;flex:1}
+  .m-status{padding:7px 14px;border-top:1px solid #eee;font-size:12px;color:#444;min-height:30px}
+  .m-bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:5px}
+  .m-bar i{display:block;height:100%;width:0;background:#0055b7;animation:fill 2.2s linear forwards}
+  @keyframes fill{to{width:100%}}
+  .m-dl{position:absolute;right:10px;top:36px;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:8px 12px;font-size:12px;animation:pop2 .35s ease-out}
+  @keyframes pop2{from{opacity:0;transform:translateY(-6px)}}
+  .m-app{display:grid;grid-template-columns:118px 1fr;height:100%}
+  .m-side{background:#f1f0ec;border-right:1px solid #e2e0d9;padding:10px 8px;font-size:12px}
+  .m-side div{padding:5px 8px;border-radius:5px;margin-bottom:2px;white-space:nowrap}
+  .m-side .sel{background:#e3e1da;font-weight:600}
+  .m-side .brand{font-weight:800;font-size:13px;margin-bottom:10px;padding-left:8px}
+  .m-main{position:relative;padding:14px 16px;overflow:hidden}
+  .m-field{border:1px solid #cfcdc6;border-radius:6px;padding:6px 9px;font-size:12px;background:#fff;min-height:28px;margin:4px 0 10px}
+  .m-field.tall{min-height:58px;color:#333}
+  .m-label{font-size:11px;font-weight:600;color:#66645e}
+  .m-files{display:grid;gap:4px;margin-top:6px}
+  .m-file{display:flex;gap:8px;align-items:center;border:1px solid #e4e2db;border-radius:6px;padding:5px 8px;font-size:12px;background:#fff;animation:pop2 .3s ease-out both}
+  .m-file b{font-size:9.5px;padding:1px 5px;border-radius:3px;background:#e9edf5;color:#0055b7}
+  .m-chat{position:absolute;left:16px;right:16px;bottom:14px;border:1px solid #cfcdc6;border-radius:10px;background:#fff;padding:8px 10px;font-size:12px;min-height:40px;display:flex;gap:8px;align-items:flex-end}
+  .m-chat .t{flex:1;color:#333;max-height:44px;overflow:hidden}
+  .m-chat .t:empty::before{content:attr(data-ph);color:#9a978f}
+  .m-reply{font-size:12px;line-height:1.5;border-left:3px solid #0055b7;padding:4px 10px;margin-top:6px;background:#f6f8fc;animation:pop2 .35s ease-out}
+  .m-cols{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;height:100%}
+  .m-card{border:1px solid #e4e2db;border-radius:8px;padding:8px 10px;background:#fff;font-size:12px}
+  @media (max-width:560px){.dm-win{height:360px;font-size:12px}.m-app{grid-template-columns:86px 1fr}.m-side{font-size:11px}.m-cols{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.dm-cur{transition:none}.dm-ring.go,.m-file,.m-reply,.m-dl{animation:none}}
+  .faqs{border-top:1px solid var(--line);margin-top:8px}
+  details.faq{border-bottom:1px solid var(--line);padding:22px 0}
+  details.faq summary{cursor:pointer;font-weight:600;font-size:20px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";color:var(--blue-text);font-weight:500}
+  details.faq[open] summary::after{content:"\2013"}
+  details.faq p,details.faq li{color:#bdbdbd;font-size:16px}
+  details.faq ul{padding-left:22px;margin:14px 0 0}
+  details.faq li{margin:0 0 8px}
+  details.faq li::marker{color:var(--blue-text)}
+  .drop{border:1px dashed #3a3a3a;padding:26px;text-align:center;color:var(--muted);font-size:15.5px;cursor:pointer;margin-top:14px}
+  .drop.over{border-color:var(--red);color:#fff}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="mark">Lecture<i></i>Grabber</div>
+  <div class="hero-body">
+    <h1>Every lecture, transcribed and zipped<span class="bar" aria-hidden="true"></span></h1>
+    <p class="lede">Panopto transcripts and Canvas slides. <span class="red">One click, one zip.</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+<nav class="tabs" role="tablist" aria-label="Sections">
+    <a class="tab" role="tab" id="t-files" href="#files" aria-controls="p-files"><span>01</span>Get the files</a>
+    <a class="tab" role="tab" id="t-study" href="#study" aria-controls="p-study"><span>02</span>Study with it</a>
+  </nav>
+
+  <section id="p-files" class="main" role="tabpanel" aria-labelledby="t-files">
+    <p class="note">Use a computer with Chrome, Edge or Firefox. Everything runs in your own browser tab.</p>
+
+    <div class="step" id="f1">
+      <div class="step-head"><div class="num">01</div><h3>Install the buttons</h3></div>
+      <div>
+      <ol>
+        <li>Show your bookmarks bar: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (Windows).</li>
+        <li><b>Drag</b> both buttons onto the bar. Don't click them here.</li>
+      </ol>
+      <div class="bms">
+        <div class="bmw"><a class="bm" href="javascript:%0A(async%20()%20%3D%3E%20%7B%0A%20%20const%20PARAGRAPH_SECONDS%20%3D%20120%3B%20%20%20%2F%2F%20change%20to%20group%20captions%20into%20longer%2Fshorter%20paragraphs%0A%20%20const%20DRY_RUN%20%3D%20window.__PANOPTO_DRY_RUN%20%3D%3D%3D%20true%3B%20%2F%2F%20for%20testing%3A%20build%20but%20don't%20download%0A%0A%20%20const%20seen%20%3D%20new%20Set()%3B%0A%20%20const%20sessions%20%3D%20%5B...document.querySelectorAll('a%5Bhref*%3D%22Viewer.aspx%3Fid%3D%22%5D')%5D%0A%20%20%20%20.map(a%20%3D%3E%20(%7B%20title%3A%20a.textContent.trim()%2C%20id%3A%20new%20URL(a.href).searchParams.get('id')%20%7D))%0A%20%20%20%20.filter(s%20%3D%3E%20s.title%20%26%26%20s.id%20%26%26%20!seen.has(s.id)%20%26%26%20seen.add(s.id))%3B%0A%0A%20%20const%20here%20%3D%20new%20URLSearchParams(location.search).get('id')%3B%0A%20%20if%20(!sessions.length%20%26%26%20here%20%26%26%20%2FViewer%5C.aspx%2Fi.test(location.pathname))%0A%20%20%20%20sessions.push(%7B%20title%3A%20document.title.replace(%2F%20%3A%20Panopto%24%2F%2C%20'').trim()%20%7C%7C%20'Lecture'%2C%20id%3A%20here%20%7D)%3B%0A%20%20if%20(!sessions.length)%20%7B%0A%20%20%20%20alert(%2Fpanopto%2Fi.test(location.hostname)%0A%20%20%20%20%20%20%3F%20'No%20recordings%20found%20on%20this%20page.%20Open%20a%20Panopto%20folder%20(or%20a%20single%20lecture)%20and%20wait%20for%20the%20list%20to%20load%2C%20then%20try%20again.'%0A%20%20%20%20%20%20%3A%20'This%20only%20works%20on%20a%20Panopto%20page.%20Open%20your%20Panopto%20folder%20first%2C%20then%20click%20the%20bookmark.')%3B%0A%20%20%20%20return%3B%0A%20%20%7D%0A%0A%20%20const%20fmt%20%3D%20s%20%3D%3E%20%7B%0A%20%20%20%20const%20h%20%3D%20Math.floor(s%20%2F%203600)%2C%20m%20%3D%20Math.floor(s%20%25%203600%20%2F%2060)%2C%20x%20%3D%20s%20%25%2060%3B%0A%20%20%20%20return%20(h%20%3F%20h%20%2B%20'%3A'%20%2B%20String(m).padStart(2%2C%20'0')%20%3A%20m)%20%2B%20'%3A'%20%2B%20String(x).padStart(2%2C%20'0')%3B%0A%20%20%7D%3B%0A%0A%20%20function%20srtToMarkdown(srt)%20%7B%0A%20%20%20%20const%20segs%20%3D%20%5B%5D%3B%0A%20%20%20%20for%20(const%20block%20of%20srt.replace(%2F%5Cr%2Fg%2C%20'').split(%2F%5Cn%5Cn%2B%2F))%20%7B%0A%20%20%20%20%20%20const%20lines%20%3D%20block.split('%5Cn')%3B%0A%20%20%20%20%20%20const%20i%20%3D%20lines.findIndex(l%20%3D%3E%20l.includes('--%3E'))%3B%0A%20%20%20%20%20%20if%20(i%20%3C%200)%20continue%3B%0A%20%20%20%20%20%20const%20m%20%3D%20lines%5Bi%5D.match(%2F(%5Cd%2B)%3A(%5Cd%2B)%3A(%5Cd%2B)%2F)%3B%0A%20%20%20%20%20%20const%20start%20%3D%20%2Bm%5B1%5D%20*%203600%20%2B%20%2Bm%5B2%5D%20*%2060%20%2B%20%2Bm%5B3%5D%3B%0A%20%20%20%20%20%20const%20text%20%3D%20lines.slice(i%20%2B%201).join('%20')%0A%20%20%20%20%20%20%20%20.replace(%2F%5C%5BAuto-generated%20transcript%5B%5E%5C%5D%5D*%5C%5D%2Fi%2C%20'').trim()%3B%0A%20%20%20%20%20%20if%20(text)%20segs.push(%7B%20start%2C%20text%20%7D)%3B%0A%20%20%20%20%7D%0A%20%20%20%20const%20paras%20%3D%20%5B%5D%3B%0A%20%20%20%20let%20cur%20%3D%20null%3B%0A%20%20%20%20for%20(const%20s%20of%20segs)%20%7B%0A%20%20%20%20%20%20if%20(!cur%20%7C%7C%20s.start%20-%20cur.start%20%3E%3D%20PARAGRAPH_SECONDS)%20paras.push(cur%20%3D%20%7B%20start%3A%20s.start%2C%20text%3A%20%5B%5D%20%7D)%3B%0A%20%20%20%20%20%20cur.text.push(s.text)%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%20paras.map(p%20%3D%3E%20%60**%5B%24%7Bfmt(p.start)%7D%5D**%20%24%7Bp.text.join('%20')%7D%60).join('%5Cn%5Cn')%3B%0A%20%20%7D%0A%0A%20%20function%20dateOf(title)%20%7B%0A%20%20%20%20const%20m%20%3D%20title.match(%2F(%5Cd%7B1%2C2%7D)%5C%2F(%5Cd%7B1%2C2%7D)%5C%2F(%5Cd%7B4%7D)%2F)%3B%0A%20%20%20%20return%20m%20%3F%20%60%24%7Bm%5B3%5D%7D-%24%7Bm%5B1%5D.padStart(2%2C%20'0')%7D-%24%7Bm%5B2%5D.padStart(2%2C%20'0')%7D%60%20%3A%20null%3B%0A%20%20%7D%0A%20%20const%20safe%20%3D%20s%20%3D%3E%20s.replace(%2F%5B%5C%5C%2F%3A*%3F%22%3C%3E%7C%5D%2B%2Fg%2C%20'-').replace(%2F%5Cs%2B%2Fg%2C%20'%20').trim().slice(0%2C%20120)%3B%0A%0A%20%20const%20files%20%3D%20%5B%5D%3B%0A%20%20const%20combined%20%3D%20%5B%60%23%20%24%7Bdocument.title.replace(%2F%20%3A%20Panopto%24%2F%2C%20'')%7D%20%E2%80%94%20Transcripts%5Cn%60%5D%3B%0A%20%20const%20failed%20%3D%20%5B%5D%3B%0A%20%20sessions.sort((a%2C%20b)%20%3D%3E%20(dateOf(a.title)%20%7C%7C%20a.title).localeCompare(dateOf(b.title)%20%7C%7C%20b.title))%3B%0A%0A%20%20const%20results%20%3D%20new%20Array(sessions.length)%3B%0A%20%20let%20next%20%3D%200%2C%20got%20%3D%200%3B%0A%20%20const%20worker%20%3D%20async%20()%20%3D%3E%20%7B%0A%20%20%20%20while%20(next%20%3C%20sessions.length)%20%7B%0A%20%20%20%20%20%20const%20n%20%3D%20next%2B%2B%2C%20s%20%3D%20sessions%5Bn%5D%3B%0A%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20const%20r%20%3D%20await%20fetch(%60%2FPanopto%2FPages%2FTranscription%2FGenerateSRT.ashx%3Fid%3D%24%7Bs.id%7D%26language%3D0%60)%3B%0A%20%20%20%20%20%20%20%20const%20srt%20%3D%20r.ok%20%3F%20await%20r.text()%20%3A%20''%3B%0A%20%20%20%20%20%20%20%20const%20body%20%3D%20srtToMarkdown(srt)%3B%0A%20%20%20%20%20%20%20%20if%20(body)%20%7B%0A%20%20%20%20%20%20%20%20%20%20const%20url%20%3D%20%60%24%7Blocation.origin%7D%2FPanopto%2FPages%2FViewer.aspx%3Fid%3D%24%7Bs.id%7D%60%3B%0A%20%20%20%20%20%20%20%20%20%20results%5Bn%5D%20%3D%20%7B%20s%2C%20md%3A%20%60%23%20%24%7Bs.title%7D%5Cn%5CnRecording%3A%20%24%7Burl%7D%5Cn%5Cn%24%7Bbody%7D%5Cn%60%20%7D%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%20%20console.log(%60%5B%24%7B%2B%2Bgot%7D%2F%24%7Bsessions.length%7D%5D%20%24%7Bs.title%7D%60)%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%20%20await%20Promise.all(%5B1%2C%202%2C%203%2C%204%2C%205%2C%206%5D.map(worker))%3B%0A%20%20for%20(const%20%5Bn%2C%20s%5D%20of%20sessions.entries())%20%7B%0A%20%20%20%20const%20res%20%3D%20results%5Bn%5D%3B%0A%20%20%20%20if%20(!res)%20%7B%20failed.push(s.title)%3B%20continue%3B%20%7D%0A%20%20%20%20const%20d%20%3D%20dateOf(s.title)%3B%0A%20%20%20%20files.push(%7B%20name%3A%20safe(d%20%3F%20%60%24%7Bd%7D%20%24%7Bs.title%7D%60%20%3A%20s.title)%20%2B%20'.md'%2C%20text%3A%20res.md%20%7D)%3B%0A%20%20%20%20combined.push(res.md.replace(%2F%5E%23%20%2F%2C%20'%23%23%20'))%3B%0A%20%20%7D%0A%20%20files.push(%7B%20name%3A%20'_ALL_TRANSCRIPTS.md'%2C%20text%3A%20combined.join('%5Cn%5Cn---%5Cn%5Cn')%20%7D)%3B%0A%0A%20%20const%20enc%20%3D%20new%20TextEncoder()%3B%0A%20%20const%20crcTable%20%3D%20Array.from(%7B%20length%3A%20256%20%7D%2C%20(_%2C%20n)%20%3D%3E%20%7B%0A%20%20%20%20let%20c%20%3D%20n%3B%20for%20(let%20k%20%3D%200%3B%20k%20%3C%208%3B%20k%2B%2B)%20c%20%3D%20c%20%26%201%20%3F%200xEDB88320%20%5E%20(c%20%3E%3E%3E%201)%20%3A%20c%20%3E%3E%3E%201%3B%20return%20c%20%3E%3E%3E%200%3B%0A%20%20%7D)%3B%0A%20%20const%20crc32%20%3D%20b%20%3D%3E%20%7B%20let%20c%20%3D%200xFFFFFFFF%3B%20for%20(const%20x%20of%20b)%20c%20%3D%20crcTable%5B(c%20%5E%20x)%20%26%20255%5D%20%5E%20(c%20%3E%3E%3E%208)%3B%20return%20(c%20%5E%200xFFFFFFFF)%20%3E%3E%3E%200%3B%20%7D%3B%0A%20%20const%20parts%20%3D%20%5B%5D%2C%20central%20%3D%20%5B%5D%3B%0A%20%20let%20offset%20%3D%200%3B%0A%20%20for%20(const%20f%20of%20files)%20%7B%0A%20%20%20%20const%20name%20%3D%20enc.encode(f.name)%2C%20data%20%3D%20enc.encode(f.text)%2C%20crc%20%3D%20crc32(data)%3B%0A%20%20%20%20const%20local%20%3D%20new%20DataView(new%20ArrayBuffer(30))%3B%0A%20%20%20%20local.setUint32(0%2C%200x04034b50%2C%20true)%3B%20local.setUint16(4%2C%2020%2C%20true)%3B%20local.setUint16(6%2C%200x0800%2C%20true)%3B%0A%20%20%20%20local.setUint32(14%2C%20crc%2C%20true)%3B%20local.setUint32(18%2C%20data.length%2C%20true)%3B%20local.setUint32(22%2C%20data.length%2C%20true)%3B%0A%20%20%20%20local.setUint16(26%2C%20name.length%2C%20true)%3B%0A%20%20%20%20parts.push(local%2C%20name%2C%20data)%3B%0A%20%20%20%20const%20cen%20%3D%20new%20DataView(new%20ArrayBuffer(46))%3B%0A%20%20%20%20cen.setUint32(0%2C%200x02014b50%2C%20true)%3B%20cen.setUint16(4%2C%2020%2C%20true)%3B%20cen.setUint16(6%2C%2020%2C%20true)%3B%20cen.setUint16(8%2C%200x0800%2C%20true)%3B%0A%20%20%20%20cen.setUint32(16%2C%20crc%2C%20true)%3B%20cen.setUint32(20%2C%20data.length%2C%20true)%3B%20cen.setUint32(24%2C%20data.length%2C%20true)%3B%0A%20%20%20%20cen.setUint16(28%2C%20name.length%2C%20true)%3B%20cen.setUint32(42%2C%20offset%2C%20true)%3B%0A%20%20%20%20central.push(cen%2C%20name)%3B%0A%20%20%20%20offset%20%2B%3D%2030%20%2B%20name.length%20%2B%20data.length%3B%0A%20%20%7D%0A%20%20const%20cenSize%20%3D%20central.reduce((t%2C%20p)%20%3D%3E%20t%20%2B%20p.byteLength%2C%200)%3B%0A%20%20const%20end%20%3D%20new%20DataView(new%20ArrayBuffer(22))%3B%0A%20%20end.setUint32(0%2C%200x06054b50%2C%20true)%3B%20end.setUint16(8%2C%20files.length%2C%20true)%3B%20end.setUint16(10%2C%20files.length%2C%20true)%3B%0A%20%20end.setUint32(12%2C%20cenSize%2C%20true)%3B%20end.setUint32(16%2C%20offset%2C%20true)%3B%0A%20%20const%20zip%20%3D%20new%20Blob(%5B...parts%2C%20...central%2C%20end%5D%2C%20%7B%20type%3A%20'application%2Fzip'%20%7D)%3B%0A%0A%20%20const%20summary%20%3D%20%60%24%7Bfiles.length%20-%201%7D%20transcripts%2C%20%24%7Bfailed.length%7D%20without%20captions%60%20%2B%0A%20%20%20%20(failed.length%20%3F%20'%3A%5Cn-%20'%20%2B%20failed.join('%5Cn-%20')%20%3A%20'')%3B%0A%20%20console.log(summary)%3B%0A%20%20if%20(DRY_RUN)%20%7B%20window.__PANOPTO_RESULT%20%3D%20%7B%20files%2C%20zip%2C%20zipBytes%3A%20zip.size%2C%20failed%20%7D%3B%20return%3B%20%7D%0A%0A%20%20const%20a%20%3D%20document.createElement('a')%3B%0A%20%20a.href%20%3D%20URL.createObjectURL(zip)%3B%0A%20%20a.download%20%3D%20safe(document.title.replace(%2F%20%3A%20Panopto%24%2F%2C%20''))%20%2B%20'%20transcripts.zip'%3B%0A%20%20document.body.appendChild(a)%3B%20a.click()%3B%20a.remove()%3B%0A%20%20alert('Done%3A%20'%20%2B%20summary)%3B%0A%7D)()%3B%0A" onclick="event.preventDefault();alert('Drag this button up to your bookmarks bar instead of clicking it.')">⬇ Get transcripts</a><small>Panopto · drag me to your bookmarks bar</small></div>
+        <div class="bmw"><a class="bm" href="javascript:%0A(async%20()%20%3D%3E%20%7B%0A%20%20const%20m%20%3D%20location.pathname.match(%2F%5C%2Fcourses%5C%2F(%5Cd%2B)%2F)%3B%0A%20%20if%20(!m)%20%7B%20alert('Open%20a%20page%20inside%20a%20Canvas%20course%20first%20(e.g.%20its%20Home%20or%20Modules%20page)%2C%20then%20click%20the%20bookmark.')%3B%20return%3B%20%7D%0A%20%20const%20course%20%3D%20m%5B1%5D%3B%0A%20%20const%20API%20%3D%20%60%24%7Blocation.origin%7D%2Fapi%2Fv1%2Fcourses%2F%24%7Bcourse%7D%60%3B%0A%20%20document.getElementById('__cs_host')%3F.remove()%3B%0A%0A%20%20const%20host%20%3D%20document.createElement('div')%3B%0A%20%20host.id%20%3D%20'__cs_host'%3B%0A%20%20host.style.cssText%20%3D%20'position%3Afixed%3Binset%3A0%3Bz-index%3A2147483647'%3B%0A%20%20const%20root%20%3D%20host.attachShadow(%7B%20mode%3A%20'open'%20%7D)%3B%0A%20%20root.innerHTML%20%3D%20%60%3Cstyle%3E%0A%20%20%20%20.bg%7Bposition%3Afixed%3Binset%3A0%3Bbackground%3Argba(0%2C0%2C0%2C.45)%3Bdisplay%3Aflex%3Balign-items%3Acenter%3Bjustify-content%3Acenter%3Bfont%3A14px%2F1.45%20system-ui%2C-apple-system%2Csans-serif%7D%0A%20%20%20%20.card%7Bbackground%3A%23fff%3Bcolor%3A%231b1b1a%3Bwidth%3Amin(760px%2C94vw)%3Bmax-height%3A88vh%3Bborder-radius%3A14px%3Bdisplay%3Aflex%3Bflex-direction%3Acolumn%3Bbox-shadow%3A0%2020px%2060px%20rgba(0%2C0%2C0%2C.3)%7D%0A%20%20%20%20header%7Bpadding%3A16px%2020px%3Bborder-bottom%3A1px%20solid%20%23e5e2da%3Bdisplay%3Aflex%3Balign-items%3Acenter%3Bgap%3A12px%7D%0A%20%20%20%20h1%7Bfont-size%3A17px%3Bmargin%3A0%3Bflex%3A1%7D%0A%20%20%20%20.x%7Bbackground%3Anone%3Bborder%3A0%3Bfont-size%3A22px%3Bcursor%3Apointer%3Bcolor%3A%23666%7D%0A%20%20%20%20.tools%7Bpadding%3A10px%2020px%3Bdisplay%3Aflex%3Bgap%3A8px%3Bflex-wrap%3Awrap%3Bborder-bottom%3A1px%20solid%20%23e5e2da%3Balign-items%3Acenter%7D%0A%20%20%20%20input%5Btype%3Dsearch%5D%7Bflex%3A1%3Bmin-width%3A160px%3Bpadding%3A7px%2010px%3Bborder%3A1px%20solid%20%23ccc%3Bborder-radius%3A8px%3Bfont%3Ainherit%7D%0A%20%20%20%20.btn%7Bpadding%3A7px%2012px%3Bborder%3A1px%20solid%20%23ccc%3Bbackground%3A%23fff%3Bborder-radius%3A8px%3Bcursor%3Apointer%3Bfont%3Ainherit%7D%0A%20%20%20%20.main%7Bbackground%3A%232f5d50%3Bcolor%3A%23fff%3Bborder-color%3A%232f5d50%3Bfont-weight%3A600%7D%0A%20%20%20%20.main%3Adisabled%7Bopacity%3A.5%3Bcursor%3Adefault%7D%0A%20%20%20%20.list%7Boverflow%3Aauto%3Bpadding%3A6px%2012px%2012px%3Bflex%3A1%7D%0A%20%20%20%20.grp%7Bfont-weight%3A600%3Bfont-size%3A12px%3Btext-transform%3Auppercase%3Bletter-spacing%3A.04em%3Bcolor%3A%236b6862%3Bmargin%3A14px%208px%204px%7D%0A%20%20%20%20label%7Bdisplay%3Aflex%3Bgap%3A10px%3Balign-items%3Abaseline%3Bpadding%3A5px%208px%3Bborder-radius%3A6px%3Bcursor%3Apointer%7D%0A%20%20%20%20label%3Ahover%7Bbackground%3A%23f4f2ec%7D%0A%20%20%20%20.nm%7Bflex%3A1%3Bword-break%3Abreak-word%7D%0A%20%20%20%20.meta%7Bcolor%3A%238a867d%3Bfont-size%3A12px%3Bwhite-space%3Anowrap%7D%0A%20%20%20%20.status%7Bpadding%3A12px%2020px%3Bborder-top%3A1px%20solid%20%23e5e2da%3Bcolor%3A%23555%3Bmin-height%3A20px%7D%0A%20%20%20%20.tag%7Bfont-size%3A11px%3Bborder%3A1px%20solid%20%23ccc%3Bborder-radius%3A5px%3Bpadding%3A0%205px%3Bmargin-left%3A6px%3Bcolor%3A%23666%7D%0A%20%20%20%20.dl1%7Btext-decoration%3Anone%3Bfont-size%3A15px%3Bpadding%3A0%204px%7D%0A%20%20%20%20.help%7Bdisplay%3Anone%3Bmargin%3A0%2020px%2012px%3Bpadding%3A10px%2012px%3Bbackground%3A%23fff6e0%3Bborder%3A1px%20solid%20%23f0d58a%3Bborder-radius%3A8px%3Bcolor%3A%235a4300%7D%0A%20%20%20%20.help.show%7Bdisplay%3Ablock%7D%0A%20%20%20%20.help%20ul%7Bmargin%3A6px%200%200%3Bpadding-left%3A18px%3Bmax-height%3A30vh%3Boverflow%3Aauto%7D%0A%20%20%20%20a%7Bcolor%3A%232f5d50%7D%0A%20%20%3C%2Fstyle%3E%0A%20%20%3Cdiv%20class%3D%22bg%22%3E%3Cdiv%20class%3D%22card%22%3E%0A%20%20%20%20%3Cheader%3E%3Ch1%3ECourse%20files%3C%2Fh1%3E%3Cbutton%20class%3D%22x%22%20title%3D%22Close%22%3E%C3%97%3C%2Fbutton%3E%3C%2Fheader%3E%0A%20%20%20%20%3Cdiv%20class%3D%22tools%22%3E%0A%20%20%20%20%20%20%3Cinput%20type%3D%22search%22%20placeholder%3D%22Filter%2C%20e.g.%20lecture%2C%20pdf%2C%20week%203%22%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%22%20data-a%3D%22best%22%20title%3D%22PPTX%20when%20there%20is%20one%2C%20plus%20annotated%20PDFs%3B%20PDF%20for%20decks%20without%20a%20PPTX%22%3EBest%20version%3C%2Fbutton%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%22%20data-a%3D%22pptx%22%3EOnly%20PPTX%3C%2Fbutton%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%22%20data-a%3D%22pdf%22%20title%3D%22Slide%20PDFs%20%2B%20annotated%20PDFs%20(no%20handouts)%22%3EOnly%20PDF%3C%2Fbutton%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%22%20data-a%3D%22all%22%3ETick%20shown%3C%2Fbutton%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%22%20data-a%3D%22none%22%3EUntick%20all%3C%2Fbutton%3E%0A%20%20%20%20%20%20%3Cbutton%20class%3D%22btn%20main%22%20data-a%3D%22dl%22%20disabled%3EDownload%20zip%3C%2Fbutton%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22list%22%3ELooking%20through%20the%20course%E2%80%A6%3C%2Fdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22status%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22help%22%3E%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%3C%2Fdiv%3E%60%3B%0A%20%20document.body.appendChild(host)%3B%0A%20%20const%20%24%20%3D%20s%20%3D%3E%20root.querySelector(s)%3B%0A%20%20const%20status%20%3D%20t%20%3D%3E%20(%24('.status').textContent%20%3D%20t)%3B%0A%20%20%24('.x').onclick%20%3D%20()%20%3D%3E%20host.remove()%3B%0A%20%20%24('.bg').onclick%20%3D%20e%20%3D%3E%20%7B%20if%20(e.target%20%3D%3D%3D%20%24('.bg'))%20host.remove()%3B%20%7D%3B%0A%0A%20%20async%20function%20get(url)%20%7B%0A%20%20%20%20const%20r%20%3D%20await%20fetch(url%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20'application%2Fjson'%20%7D%2C%20credentials%3A%20'same-origin'%20%7D)%3B%0A%20%20%20%20if%20(!r.ok)%20throw%20Object.assign(new%20Error(r.status)%2C%20%7B%20status%3A%20r.status%20%7D)%3B%0A%20%20%20%20const%20txt%20%3D%20(await%20r.text()).replace(%2F%5Ewhile%5C(1%5C)%3B%2F%2C%20'')%3B%0A%20%20%20%20const%20next%20%3D%20(r.headers.get('Link')%20%7C%7C%20'').split('%2C').find(p%20%3D%3E%20%2Frel%3D%22next%22%2F.test(p))%3B%0A%20%20%20%20return%20%7B%20data%3A%20JSON.parse(txt)%2C%20next%3A%20next%20%26%26%20next.match(%2F%3C(%5B%5E%3E%5D%2B)%3E%2F)%5B1%5D%20%7D%3B%0A%20%20%7D%0A%20%20async%20function%20getAll(url)%20%7B%0A%20%20%20%20let%20out%20%3D%20%5B%5D%2C%20u%20%3D%20url%3B%0A%20%20%20%20for%20(let%20i%20%3D%200%3B%20u%20%26%26%20i%20%3C%2050%3B%20i%2B%2B)%20%7B%20const%20r%20%3D%20await%20get(u)%3B%20out%20%3D%20out.concat(r.data)%3B%20u%20%3D%20r.next%3B%20%7D%0A%20%20%20%20return%20out%3B%0A%20%20%7D%0A%0A%20%20const%20files%20%3D%20new%20Map()%3B%20%20%20%2F%2F%20id%20-%3E%20%7Bid%2Cname%2Curl%2Csize%2Ctype%2Cupdated%2Cwhere%3ASet%7D%0A%20%20const%20links%20%3D%20%5B%5D%3B%20%20%20%20%20%20%20%20%20%20%2F%2F%20external%20links%20%7Btitle%2Curl%2Cwhere%7D%0A%20%20const%20add%20%3D%20(f%2C%20where)%20%3D%3E%20%7B%0A%20%20%20%20if%20(!f%20%7C%7C%20!f.id)%20return%3B%0A%20%20%20%20const%20ex%20%3D%20files.get(String(f.id))%3B%0A%20%20%20%20if%20(ex)%20%7B%20ex.where.add(where)%3B%20return%3B%20%7D%0A%20%20%20%20files.set(String(f.id)%2C%20%7B%0A%20%20%20%20%20%20id%3A%20String(f.id)%2C%20name%3A%20f.display_name%20%7C%7C%20f.filename%20%7C%7C%20('file%20'%20%2B%20f.id)%2C%20url%3A%20f.url%2C%0A%20%20%20%20%20%20size%3A%20f.size%2C%20type%3A%20(f.filename%20%7C%7C%20f.display_name%20%7C%7C%20'').split('.').pop().toLowerCase()%2C%0A%20%20%20%20%20%20updated%3A%20f.updated_at%20%7C%7C%20f.created_at%2C%20locked%3A%20f.locked_for_user%2C%20where%3A%20new%20Set(%5Bwhere%5D)%0A%20%20%20%20%7D)%3B%0A%20%20%7D%3B%0A%20%20const%20fileById%20%3D%20async%20(id%2C%20where)%20%3D%3E%20%7B%0A%20%20%20%20if%20(files.has(String(id)))%20%7B%20files.get(String(id)).where.add(where)%3B%20return%3B%20%7D%0A%20%20%20%20try%20%7B%20add((await%20get(%60%24%7BAPI%7D%2Ffiles%2F%24%7Bid%7D%60)).data%2C%20where)%3B%20%7D%20catch%20(e)%20%7B%20%2F*%20not%20visible%20to%20you%20*%2F%20%7D%0A%20%20%7D%3B%0A%20%20const%20found%20%3D%20%5B%5D%3B%0A%0A%20%20status('Checking%20the%20Files%20area%E2%80%A6')%3B%0A%20%20try%20%7B%20(await%20getAll(%60%24%7BAPI%7D%2Ffiles%3Fper_page%3D100%26sort%3Dname%60)).forEach(f%20%3D%3E%20add(f%2C%20'Files'))%3B%20found.push('Files')%3B%20%7D%0A%20%20catch%20(e)%20%7B%20%2F*%20Files%20tab%20hidden%20for%20students%20%E2%80%94%20fall%20through%20*%2F%20%7D%0A%0A%20%20status('Checking%20Modules%E2%80%A6')%3B%0A%20%20try%20%7B%0A%20%20%20%20const%20mods%20%3D%20await%20getAll(%60%24%7BAPI%7D%2Fmodules%3Finclude%5B%5D%3Ditems%26per_page%3D100%60)%3B%0A%20%20%20%20let%20items%20%3D%20%5B%5D%3B%0A%20%20%20%20for%20(const%20mo%20of%20mods)%20%7B%0A%20%20%20%20%20%20let%20its%20%3D%20mo.items%3B%0A%20%20%20%20%20%20if%20(!its%20%26%26%20mo.items_url)%20%7B%20try%20%7B%20its%20%3D%20await%20getAll(mo.items_url%20%2B%20'%3Fper_page%3D100')%3B%20%7D%20catch%20(e)%20%7B%20its%20%3D%20%5B%5D%3B%20%7D%20%7D%0A%20%20%20%20%20%20for%20(const%20it%20of%20its%20%7C%7C%20%5B%5D)%20items.push(%5Bmo.name%2C%20it%5D)%3B%0A%20%20%20%20%7D%0A%20%20%20%20const%20tasks%20%3D%20%5B%5D%3B%0A%20%20%20%20for%20(const%20%5Bmname%2C%20it%5D%20of%20items)%20%7B%0A%20%20%20%20%20%20const%20where%20%3D%20'Module%3A%20'%20%2B%20mname%3B%0A%20%20%20%20%20%20if%20(it.type%20%3D%3D%3D%20'File')%20tasks.push(()%20%3D%3E%20fileById(it.content_id%2C%20where))%3B%0A%20%20%20%20%20%20else%20if%20(it.type%20%3D%3D%3D%20'ExternalUrl'%20%26%26%20it.external_url)%20links.push(%7B%20title%3A%20it.title%2C%20url%3A%20it.external_url%2C%20where%20%7D)%3B%0A%20%20%20%20%20%20else%20if%20(it.type%20%3D%3D%3D%20'Page'%20%26%26%20it.page_url)%20tasks.push(async%20()%20%3D%3E%20%7B%20%20%20%2F%2F%20files%20linked%20inside%20module%20pages%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20const%20body%20%3D%20(await%20get(%60%24%7BAPI%7D%2Fpages%2F%24%7BencodeURIComponent(it.page_url)%7D%60)).data.body%20%7C%7C%20''%3B%0A%20%20%20%20%20%20%20%20%20%20for%20(const%20id%20of%20new%20Set(%5B...body.matchAll(%2F%5C%2Ffiles%5C%2F(%5Cd%2B)%2Fg)%5D.map(x%20%3D%3E%20x%5B1%5D)))%20await%20fileById(id%2C%20where)%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%20%20%7D)%3B%0A%20%20%20%20%7D%0A%20%20%20%20let%20done%20%3D%200%3B%0A%20%20%20%20const%20worker%20%3D%20async%20()%20%3D%3E%20%7B%20while%20(tasks.length)%20%7B%20await%20tasks.shift()()%3B%20status(%60Checking%20Modules%E2%80%A6%20(%24%7B%2B%2Bdone%7D%20items)%60)%3B%20%7D%20%7D%3B%0A%20%20%20%20await%20Promise.all(%5B1%2C%202%2C%203%2C%204%2C%205%2C%206%5D.map(worker))%3B%0A%20%20%20%20found.push('Modules')%3B%0A%20%20%7D%20catch%20(e)%20%7B%7D%0A%0A%20%20status('Checking%20course%20Pages%E2%80%A6')%3B%0A%20%20try%20%7B%0A%20%20%20%20const%20pages%20%3D%20await%20getAll(%60%24%7BAPI%7D%2Fpages%3Fper_page%3D100%60)%3B%0A%20%20%20%20let%20n%20%3D%200%3B%0A%20%20%20%20for%20(const%20p%20of%20pages.slice(0%2C%20150))%20%7B%0A%20%20%20%20%20%20status(%60Checking%20course%20Pages%E2%80%A6%20(%24%7B%2B%2Bn%7D%2F%24%7BMath.min(pages.length%2C%20150)%7D)%60)%3B%0A%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20const%20body%20%3D%20(await%20get(%60%24%7BAPI%7D%2Fpages%2F%24%7BencodeURIComponent(p.url)%7D%60)).data.body%20%7C%7C%20''%3B%0A%20%20%20%20%20%20%20%20const%20ids%20%3D%20new%20Set(%5B...body.matchAll(%2F%5C%2Ffiles%5C%2F(%5Cd%2B)%2Fg)%5D.map(x%20%3D%3E%20x%5B1%5D))%3B%0A%20%20%20%20%20%20%20%20for%20(const%20id%20of%20ids)%20await%20fileById(id%2C%20'Page%3A%20'%20%2B%20p.title)%3B%0A%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20found.push('Pages')%3B%0A%20%20%7D%20catch%20(e)%20%7B%0A%0A%20%20%20%20try%20%7B%0A%20%20%20%20%20%20const%20body%20%3D%20(await%20get(%60%24%7BAPI%7D%2Ffront_page%60)).data.body%20%7C%7C%20''%3B%0A%20%20%20%20%20%20for%20(const%20id%20of%20new%20Set(%5B...body.matchAll(%2F%5C%2Ffiles%5C%2F(%5Cd%2B)%2Fg)%5D.map(x%20%3D%3E%20x%5B1%5D)))%20await%20fileById(id%2C%20'Home%20page')%3B%0A%20%20%20%20%7D%20catch%20(e2)%20%7B%7D%0A%20%20%7D%0A%0A%20%20const%20DECK_EXT%20%3D%20%2F%5E(pptx%3F%7Ckey%7Codp)%24%2F%3B%0A%20%20const%20SLIDE_NAME%20%3D%20%2Flec%7Cslide%7Cweek%7Cclass%7Cchapter%7Cch%5C.%3F%5Cs%3F%5Cd%7Cunit%7Ctopic%7Cannotat%2Fi%3B%0A%20%20const%20stem%20%3D%20n%20%3D%3E%20n.replace(%2F%5C.%5B%5E.%5D%2B%24%2F%2C%20'').toLowerCase().replace(%2F%5C%2B%2Fg%2C%20'%20')%3B%0A%20%20const%20base%20%3D%20n%20%3D%3E%20stem(n).replace(%2F(%5B_%5Cs-%5D%2B(pdf%7Chandouts%3F%7Cho%7Cannotated(%20slides)%3F%7Cprint%7Cnotes))%2B%24%2F%2C'').trim()%3B%0A%20%20const%20all%20%3D%20%5B...files.values()%5D.sort((a%2C%20b)%20%3D%3E%20a.name.localeCompare(b.name%2C%20undefined%2C%20%7B%20numeric%3A%20true%20%7D))%3B%0A%20%20const%20deckBases%20%3D%20new%20Set(all.filter(f%20%3D%3E%20DECK_EXT.test(f.type)).map(f%20%3D%3E%20base(f.name)))%3B%0A%20%20for%20(const%20f%20of%20all)%20%7B%0A%20%20%20%20const%20st%20%3D%20stem(f.name)%3B%0A%20%20%20%20f.kind%20%3D%20DECK_EXT.test(f.type)%20%3F%20'deck'%0A%20%20%20%20%20%20%3A%20f.type%20!%3D%3D%20'pdf'%20%3F%20'other'%0A%20%20%20%20%20%20%3A%20%2Fannotat%2F.test(st)%20%3F%20'annotated'%0A%20%20%20%20%20%20%3A%20%2Fhandout%7C%5B_%5Cs-%5Dho%24%2F.test(st)%20%3F%20'handout'%0A%20%20%20%20%20%20%3A%20(deckBases.has(base(f.name))%20%7C%7C%20SLIDE_NAME.test(f.name))%20%3F%20'slidepdf'%20%3A%20'other'%3B%0A%20%20%7D%0A%20%20const%20PRESETS%20%3D%20%7B%0A%20%20%20%20best%3A%20f%20%3D%3E%20f.kind%20%3D%3D%3D%20'deck'%20%7C%7C%20f.kind%20%3D%3D%3D%20'annotated'%20%7C%7C%20(f.kind%20%3D%3D%3D%20'slidepdf'%20%26%26%20!deckBases.has(base(f.name)))%2C%0A%20%20%20%20pptx%3A%20f%20%3D%3E%20f.kind%20%3D%3D%3D%20'deck'%2C%0A%20%20%20%20pdf%3A%20f%20%3D%3E%20f.kind%20%3D%3D%3D%20'slidepdf'%20%7C%7C%20f.kind%20%3D%3D%3D%20'annotated'%2C%0A%20%20%7D%3B%0A%20%20const%20isSlide%20%3D%20PRESETS.best%3B%0A%20%20const%20esc%20%3D%20s%20%3D%3E%20String(s).replace(%2F%5B%26%3C%3E%22%5D%2Fg%2C%20c%20%3D%3E%20(%7B%20'%26'%3A%20'%26amp%3B'%2C%20'%3C'%3A%20'%26lt%3B'%2C%20'%3E'%3A%20'%26gt%3B'%2C%20'%22'%3A%20'%26quot%3B'%20%7D%5Bc%5D))%3B%0A%20%20const%20kb%20%3D%20n%20%3D%3E%20n%20%3D%3D%20null%20%3F%20''%20%3A%20n%20%3E%201e6%20%3F%20(n%20%2F%201e6).toFixed(1)%20%2B%20'%20MB'%20%3A%20Math.ceil(n%20%2F%201e3)%20%2B%20'%20KB'%3B%0A%20%20const%20groupOf%20%3D%20f%20%3D%3E%20%5B...f.where%5D%5B0%5D.startsWith('Module%3A%20')%20%3F%20%5B...f.where%5D%5B0%5D%20%3A%20%5B...f.where%5D.find(w%20%3D%3E%20w.startsWith('Module%3A%20'))%20%7C%7C%20%5B...f.where%5D%5B0%5D%3B%0A%0A%20%20if%20(!all.length%20%26%26%20!links.length)%20%7B%0A%20%20%20%20%24('.list').innerHTML%20%3D%20'%3Cp%20style%3D%22padding%3A8px%22%3ENo%20files%20found%20that%20you%20can%20access%20in%20this%20course.%20The%20slides%20may%20be%20hosted%20outside%20Canvas%20(e.g.%20a%20prof%5C's%20website%20or%20Google%20Drive).%3C%2Fp%3E'%3B%0A%20%20%20%20status('')%3B%20return%3B%0A%20%20%7D%0A%20%20const%20dlUrl%20%3D%20f%20%3D%3E%20%7B%20const%20u%20%3D%20new%20URL(f.url%2C%20location.origin)%3B%20u.searchParams.set('download_frd'%2C%20'1')%3B%20return%20u.href%3B%20%7D%3B%0A%20%20const%20groups%20%3D%20%7B%7D%3B%0A%20%20for%20(const%20f%20of%20all)%20(groups%5BgroupOf(f)%5D%20%7C%7C%3D%20%5B%5D).push(f)%3B%0A%20%20const%20order%20%3D%20Object.keys(groups).sort((a%2C%20b)%20%3D%3E%20(a%20%3D%3D%3D%20'Files')%20-%20(b%20%3D%3D%3D%20'Files')%20%7C%7C%20a.localeCompare(b%2C%20undefined%2C%20%7B%20numeric%3A%20true%20%7D))%3B%0A%20%20let%20html%20%3D%20''%3B%0A%20%20for%20(const%20g%20of%20order)%20%7B%0A%20%20%20%20html%20%2B%3D%20%60%3Cdiv%20class%3D%22grp%22%20data-g%3E%24%7Besc(g)%7D%3C%2Fdiv%3E%60%3B%0A%20%20%20%20for%20(const%20f%20of%20groups%5Bg%5D)%20html%20%2B%3D%20%60%3Clabel%20data-name%3D%22%24%7Besc((f.name%20%2B%20'%20'%20%2B%20g).toLowerCase())%7D%22%3E%3Cinput%20type%3D%22checkbox%22%20data-id%3D%22%24%7Bf.id%7D%22%20%24%7BisSlide(f)%20%3F%20'checked'%20%3A%20''%7D%20%24%7Bf.url%20%3F%20''%20%3A%20'disabled'%7D%3E%0A%20%20%20%20%20%20%3Cspan%20class%3D%22nm%22%3E%24%7Besc(f.name)%7D%24%7Bf.kind%20%3D%3D%3D%20'handout'%20%3F%20'%3Cspan%20class%3D%22tag%22%3Ehandout%3C%2Fspan%3E'%20%3A%20f.kind%20%3D%3D%3D%20'annotated'%20%3F%20'%3Cspan%20class%3D%22tag%22%3Eannotated%3C%2Fspan%3E'%20%3A%20''%7D%24%7Bf.url%20%3F%20''%20%3A%20'%20%3Ci%3E(locked)%3C%2Fi%3E'%7D%3C%2Fspan%3E%3Cspan%20class%3D%22meta%22%3E%24%7Bf.type.toUpperCase()%7D%20%C2%B7%20%24%7Bkb(f.size)%7D%3C%2Fspan%3E%24%7Bf.url%20%3F%20%60%3Ca%20class%3D%22dl1%22%20title%3D%22Download%20just%20this%20file%22%20href%3D%22%24%7Besc(dlUrl(f))%7D%22%3E%E2%AC%87%3C%2Fa%3E%60%20%3A%20''%7D%3C%2Flabel%3E%60%3B%0A%20%20%7D%0A%20%20if%20(links.length)%20%7B%0A%20%20%20%20html%20%2B%3D%20%60%3Cdetails%3E%3Csummary%20class%3D%22grp%22%20style%3D%22cursor%3Apointer%22%3EExternal%20links%3A%20%24%7Blinks.length%7D%20(open%20these%20yourself)%3C%2Fsummary%3E%60%3B%0A%20%20%20%20for%20(const%20l%20of%20links)%20html%20%2B%3D%20%60%3Clabel%20style%3D%22cursor%3Adefault%22%3E%3Cspan%20class%3D%22nm%22%3E%3Ca%20href%3D%22%24%7Besc(l.url)%7D%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3E%24%7Besc(l.title)%7D%3C%2Fa%3E%3C%2Fspan%3E%3Cspan%20class%3D%22meta%22%3E%24%7Besc(l.where)%7D%3C%2Fspan%3E%3C%2Flabel%3E%60%3B%0A%20%20%20%20html%20%2B%3D%20%60%3C%2Fdetails%3E%60%3B%0A%20%20%7D%0A%20%20%24('.list').innerHTML%20%3D%20html%3B%0A%0A%20%20const%20boxes%20%3D%20()%20%3D%3E%20%5B...root.querySelectorAll('input%5Bdata-id%5D')%5D%3B%0A%20%20const%20visible%20%3D%20b%20%3D%3E%20b.closest('label').style.display%20!%3D%3D%20'none'%3B%0A%20%20const%20refresh%20%3D%20()%20%3D%3E%20%7B%0A%20%20%20%20const%20n%20%3D%20boxes().filter(b%20%3D%3E%20b.checked).length%3B%0A%20%20%20%20%24('%5Bdata-a%3Ddl%5D').disabled%20%3D%20!n%3B%0A%20%20%20%20%24('%5Bdata-a%3Ddl%5D').textContent%20%3D%20n%20%3F%20%60Download%20%24%7Bn%7D%20as%20zip%60%20%3A%20'Download%20zip'%3B%0A%20%20%20%20status(%60Found%20%24%7Ball.length%7D%20files%20(searched%20%24%7Bfound.join('%2C%20')%20%7C%7C%20'what%20was%20accessible'%7D).%60)%3B%0A%20%20%7D%3B%0A%20%20root.addEventListener('change'%2C%20refresh)%3B%0A%20%20%24('input%5Btype%3Dsearch%5D').oninput%20%3D%20e%20%3D%3E%20%7B%0A%20%20%20%20const%20q%20%3D%20e.target.value.toLowerCase().trim().split(%2F%5Cs%2B%2F)%3B%0A%20%20%20%20root.querySelectorAll('label%5Bdata-name%5D').forEach(l%20%3D%3E%20(l.style.display%20%3D%20q.every(w%20%3D%3E%20l.dataset.name.includes(w))%20%3F%20''%20%3A%20'none'))%3B%0A%20%20%7D%3B%0A%20%20for%20(const%20k%20of%20Object.keys(PRESETS))%20%24(%60%5Bdata-a%3D%24%7Bk%7D%5D%60).onclick%20%3D%20()%20%3D%3E%20%7B%20boxes().forEach(b%20%3D%3E%20(b.checked%20%3D%20!b.disabled%20%26%26%20PRESETS%5Bk%5D(files.get(b.dataset.id))))%3B%20refresh()%3B%20%7D%3B%0A%20%20%24('%5Bdata-a%3Dall%5D').onclick%20%3D%20()%20%3D%3E%20%7B%20boxes().forEach(b%20%3D%3E%20%7B%20if%20(visible(b)%20%26%26%20!b.disabled)%20b.checked%20%3D%20true%3B%20%7D)%3B%20refresh()%3B%20%7D%3B%0A%20%20%24('%5Bdata-a%3Dnone%5D').onclick%20%3D%20()%20%3D%3E%20%7B%20boxes().forEach(b%20%3D%3E%20(b.checked%20%3D%20false))%3B%20refresh()%3B%20%7D%3B%0A%0A%0A%0A%0A%0A%20%20const%20sleep%20%3D%20ms%20%3D%3E%20new%20Promise(r%20%3D%3E%20setTimeout(r%2C%20ms))%3B%0A%20%20const%20safe%20%3D%20s%20%3D%3E%20String(s).replace(%2F%5B%5C%5C%2F%3A*%3F%22%3C%3E%7C%5Cu0000-%5Cu001f%5D%2B%2Fg%2C%20'-').replace(%2F%5Cs%2B%2Fg%2C%20'%20').trim().slice(0%2C%20120)%20%7C%7C%20'file'%3B%0A%20%20const%20CRC%20%3D%20new%20Int32Array(256).map((_%2C%20n)%20%3D%3E%20%7B%20let%20c%20%3D%20n%3B%20for%20(let%20k%20%3D%200%3B%20k%20%3C%208%3B%20k%2B%2B)%20c%20%3D%20c%20%26%201%20%3F%200xEDB88320%20%5E%20(c%20%3E%3E%3E%201)%20%3A%20c%20%3E%3E%3E%201%3B%20return%20c%3B%20%7D)%3B%0A%20%20const%20crc32%20%3D%20b%20%3D%3E%20%7B%20let%20c%20%3D%20-1%3B%20for%20(let%20i%20%3D%200%3B%20i%20%3C%20b.length%3B%20i%2B%2B)%20c%20%3D%20CRC%5B(c%20%5E%20b%5Bi%5D)%20%26%20255%5D%20%5E%20(c%20%3E%3E%3E%208)%3B%20return%20(c%20%5E%20-1)%20%3E%3E%3E%200%3B%20%7D%3B%0A%20%20const%20dos%20%3D%20s%20%3D%3E%20%7B%0A%20%20%20%20const%20d%20%3D%20new%20Date(s%20%7C%7C%20Date.now())%3B%0A%20%20%20%20if%20(isNaN(d)%20%7C%7C%20d.getFullYear()%20%3C%201980)%20return%20%5B0%2C%2033%5D%3B%0A%20%20%20%20return%20%5B(d.getHours()%20%3C%3C%2011)%20%7C%20(d.getMinutes()%20%3C%3C%205)%20%7C%20(d.getSeconds()%20%3E%3E%201)%2C%20((d.getFullYear()%20-%201980)%20%3C%3C%209)%20%7C%20((d.getMonth()%20%2B%201)%20%3C%3C%205)%20%7C%20d.getDate()%5D%3B%0A%20%20%7D%3B%0A%20%20function%20makeZip(entries)%20%7B%20%20%20%20%20%20%20%2F%2F%20store-only%20(PDF%2FPPTX%20are%20already%20compressed)%0A%20%20%20%20const%20enc%20%3D%20new%20TextEncoder()%2C%20parts%20%3D%20%5B%5D%2C%20central%20%3D%20%5B%5D%3B%0A%20%20%20%20let%20offset%20%3D%200%3B%0A%20%20%20%20for%20(const%20e%20of%20entries)%20%7B%0A%20%20%20%20%20%20const%20name%20%3D%20enc.encode(e.path)%2C%20%5Btm%2C%20dt%5D%20%3D%20dos(e.updated)%3B%0A%20%20%20%20%20%20const%20h%20%3D%20new%20DataView(new%20ArrayBuffer(30))%3B%0A%20%20%20%20%20%20h.setUint32(0%2C%200x04034b50%2C%20true)%3B%20h.setUint16(4%2C%2020%2C%20true)%3B%20h.setUint16(6%2C%200x0800%2C%20true)%3B%0A%20%20%20%20%20%20h.setUint16(10%2C%20tm%2C%20true)%3B%20h.setUint16(12%2C%20dt%2C%20true)%3B%0A%20%20%20%20%20%20h.setUint32(14%2C%20e.crc%2C%20true)%3B%20h.setUint32(18%2C%20e.size%2C%20true)%3B%20h.setUint32(22%2C%20e.size%2C%20true)%3B%20h.setUint16(26%2C%20name.length%2C%20true)%3B%0A%20%20%20%20%20%20parts.push(h%2C%20name%2C%20e.data)%3B%0A%20%20%20%20%20%20const%20c%20%3D%20new%20DataView(new%20ArrayBuffer(46))%3B%0A%20%20%20%20%20%20c.setUint32(0%2C%200x02014b50%2C%20true)%3B%20c.setUint16(4%2C%2020%2C%20true)%3B%20c.setUint16(6%2C%2020%2C%20true)%3B%20c.setUint16(8%2C%200x0800%2C%20true)%3B%0A%20%20%20%20%20%20c.setUint16(12%2C%20tm%2C%20true)%3B%20c.setUint16(14%2C%20dt%2C%20true)%3B%0A%20%20%20%20%20%20c.setUint32(16%2C%20e.crc%2C%20true)%3B%20c.setUint32(20%2C%20e.size%2C%20true)%3B%20c.setUint32(24%2C%20e.size%2C%20true)%3B%0A%20%20%20%20%20%20c.setUint16(28%2C%20name.length%2C%20true)%3B%20c.setUint32(42%2C%20offset%2C%20true)%3B%0A%20%20%20%20%20%20central.push(c%2C%20name)%3B%0A%20%20%20%20%20%20offset%20%2B%3D%2030%20%2B%20name.length%20%2B%20e.size%3B%0A%20%20%20%20%7D%0A%20%20%20%20const%20cen%20%3D%20central.reduce((t%2C%20p)%20%3D%3E%20t%20%2B%20p.byteLength%2C%200)%3B%0A%20%20%20%20const%20end%20%3D%20new%20DataView(new%20ArrayBuffer(22))%3B%0A%20%20%20%20end.setUint32(0%2C%200x06054b50%2C%20true)%3B%20end.setUint16(8%2C%20entries.length%2C%20true)%3B%20end.setUint16(10%2C%20entries.length%2C%20true)%3B%0A%20%20%20%20end.setUint32(12%2C%20cen%2C%20true)%3B%20end.setUint32(16%2C%20offset%2C%20true)%3B%0A%20%20%20%20return%20new%20Blob(%5B...parts%2C%20...central%2C%20end%5D%2C%20%7B%20type%3A%20'application%2Fzip'%20%7D)%3B%0A%20%20%7D%0A%20%20const%20save%20%3D%20(href%2C%20name)%20%3D%3E%20%7B%0A%20%20%20%20const%20a%20%3D%20document.createElement('a')%3B%0A%20%20%20%20a.href%20%3D%20href%3B%20a.download%20%3D%20name%3B%20a.rel%20%3D%20'noopener'%3B%20a.style.display%20%3D%20'none'%3B%0A%20%20%20%20document.body.appendChild(a)%3B%20a.click()%3B%20a.remove()%3B%0A%20%20%7D%3B%0A%20%20let%20courseName%20%3D%20'Canvas'%3B%0A%20%20try%20%7B%20const%20c%20%3D%20(await%20get(API)).data%3B%20courseName%20%3D%20c.course_code%20%7C%7C%20c.name%20%7C%7C%20courseName%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20const%20zipName%20%3D%20safe(courseName)%20%2B%20'%20slides.zip'%3B%0A%0A%0A%0A%20%20const%20frame%20%3D%20document.createElement('iframe')%3B%0A%20%20document.getElementById('__cs_frame')%3F.remove()%3B%0A%20%20frame.id%20%3D%20'__cs_frame'%3B%20frame.style.display%20%3D%20'none'%3B%20frame.setAttribute('aria-hidden'%2C%20'true')%3B%0A%20%20document.body.appendChild(frame)%3B%0A%20%20const%20W%20%3D%20frame.contentWindow%2C%20nfetch%20%3D%20W.fetch.bind(W)%3B%0A%0A%20%20async%20function%20grab(f%2C%20onBytes)%20%7B%0A%20%20%20%20const%20ac%20%3D%20new%20W.AbortController()%3B%20let%20timer%3B%0A%20%20%20%20const%20kick%20%3D%20()%20%3D%3E%20%7B%20clearTimeout(timer)%3B%20timer%20%3D%20setTimeout(()%20%3D%3E%20ac.abort()%2C%2045000)%3B%20%7D%3B%0A%20%20%20%20kick()%3B%0A%20%20%20%20try%20%7B%0A%20%20%20%20%20%20const%20r%20%3D%20await%20nfetch(dlUrl(f)%2C%20%7B%20credentials%3A%20'same-origin'%2C%20signal%3A%20ac.signal%20%7D)%3B%0A%20%20%20%20%20%20if%20(!r.ok)%20throw%20new%20Error('HTTP%20'%20%2B%20r.status)%3B%0A%20%20%20%20%20%20if%20(%2Ftext%5C%2Fhtml%2F.test(r.headers.get('Content-Type')%20%7C%7C%20'')%20%26%26%20f.type%20!%3D%3D%20'html')%20throw%20new%20Error('got%20a%20web%20page%20instead%20of%20the%20file%20(locked%3F)')%3B%0A%20%20%20%20%20%20const%20rd%20%3D%20r.body.getReader()%2C%20chunks%20%3D%20%5B%5D%3B%20let%20n%20%3D%200%3B%0A%20%20%20%20%20%20for%20(%3B%3B)%20%7B%0A%20%20%20%20%20%20%20%20const%20%7B%20done%2C%20value%20%7D%20%3D%20await%20rd.read()%3B%0A%20%20%20%20%20%20%20%20if%20(done)%20break%3B%0A%20%20%20%20%20%20%20%20chunks.push(value)%3B%20n%20%2B%3D%20value.length%3B%20onBytes(value.length)%3B%20kick()%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20const%20buf%20%3D%20new%20Uint8Array(n)%3B%20let%20o%20%3D%200%3B%0A%20%20%20%20%20%20for%20(const%20c%20of%20chunks)%20%7B%20buf.set(c%2C%20o)%3B%20o%20%2B%3D%20c.length%3B%20%7D%0A%20%20%20%20%20%20return%20%7B%20data%3A%20new%20Blob(%5Bbuf%5D)%2C%20size%3A%20n%2C%20crc%3A%20crc32(buf)%20%7D%3B%0A%20%20%20%20%7D%20catch%20(e)%20%7B%0A%20%20%20%20%20%20if%20(e%20%26%26%20e.name%20%3D%3D%3D%20'AbortError')%20throw%20new%20Error('timed%20out')%3B%0A%20%20%20%20%20%20throw%20e%3B%0A%20%20%20%20%7D%20finally%20%7B%20clearTimeout(timer)%3B%20%7D%0A%20%20%7D%0A%0A%20%20async%20function%20canvasZip(pick)%20%7B%0A%20%20%20%20const%20tok%20%3D%20decodeURIComponent((document.cookie.match(%2F(%3F%3A%5E%7C%3B%5Cs*)_csrf_token%3D(%5B%5E%3B%5D%2B)%2F)%20%7C%7C%20%5B%5D)%5B1%5D%20%7C%7C%20'')%3B%0A%20%20%20%20const%20body%20%3D%20new%20URLSearchParams(%7B%20export_type%3A%20'zip'%20%7D)%3B%0A%20%20%20%20pick.forEach(f%20%3D%3E%20body.append('select%5Bfiles%5D%5B%5D'%2C%20f.id))%3B%0A%20%20%20%20const%20r%20%3D%20await%20fetch(%60%24%7BAPI%7D%2Fcontent_exports%60%2C%20%7B%20method%3A%20'POST'%2C%20credentials%3A%20'same-origin'%2C%20body%2C%0A%20%20%20%20%20%20headers%3A%20%7B%20Accept%3A%20'application%2Fjson'%2C%20'X-CSRF-Token'%3A%20tok%20%7D%20%7D)%3B%0A%20%20%20%20if%20(!r.ok)%20throw%20new%20Error('Canvas%20zip%20refused%20('%20%2B%20r.status%20%2B%20')')%3B%0A%20%20%20%20let%20ex%20%3D%20JSON.parse((await%20r.text()).replace(%2F%5Ewhile%5C(1%5C)%3B%2F%2C%20''))%3B%0A%20%20%20%20for%20(let%20i%20%3D%200%3B%20i%20%3C%20400%3B%20i%2B%2B)%20%7B%0A%20%20%20%20%20%20if%20(ex.workflow_state%20%3D%3D%3D%20'exported'%20%26%26%20ex.attachment%20%26%26%20ex.attachment.url)%20return%20ex.attachment.url%3B%0A%20%20%20%20%20%20if%20(%2Ffail%2F.test(ex.workflow_state%20%7C%7C%20''))%20throw%20new%20Error('Canvas%20zip%20failed')%3B%0A%20%20%20%20%20%20status(%60Canvas%20is%20zipping%20%24%7Bpick.length%7D%20files%E2%80%A6%20(%24%7BMath.round(i%20*%201.5)%7Ds)%60)%3B%0A%20%20%20%20%20%20await%20sleep(1500)%3B%0A%20%20%20%20%20%20ex%20%3D%20(await%20get(%60%24%7BAPI%7D%2Fcontent_exports%2F%24%7Bex.id%7D%60)).data%3B%0A%20%20%20%20%7D%0A%20%20%20%20throw%20new%20Error('Canvas%20zip%20timed%20out')%3B%0A%20%20%7D%0A%0A%20%20let%20lastBatch%20%3D%20%5B%5D%3B%0A%20%20async%20function%20run(pick)%20%7B%0A%20%20%20%20const%20btn%20%3D%20%24('%5Bdata-a%3Ddl%5D')%3B%0A%20%20%20%20btn.disabled%20%3D%20true%3B%20%24('.help').classList.remove('show')%3B%0A%20%20%20%20const%20used%20%3D%20new%20Set()%2C%20entries%20%3D%20%5B%5D%2C%20failed%20%3D%20%5B%5D%2C%20zipped%20%3D%20new%20Set()%3B%0A%20%20%20%20const%20pathOf%20%3D%20f%20%3D%3E%20%7B%0A%20%20%20%20%20%20let%20nm%20%3D%20safe(f.name)%3B%20%20%20%2F%2F%20flat%20zip%3A%20every%20file%20at%20the%20top%20level%2C%20no%20folders%0A%20%20%20%20%20%20if%20(f.type%20%26%26%20!nm.toLowerCase().endsWith('.'%20%2B%20f.type))%20nm%20%2B%3D%20'.'%20%2B%20f.type%3B%0A%20%20%20%20%20%20let%20p%20%3D%20nm%2C%20i%20%3D%202%3B%0A%20%20%20%20%20%20while%20(used.has(p.toLowerCase()))%20p%20%3D%20p.replace(%2F(%20%5C(%5Cd%2B%5C))%3F(%5C.%5B%5E.%2F%5D%2B)%3F%24%2F%2C%20%60%20(%24%7Bi%2B%2B%7D)%242%60)%3B%0A%20%20%20%20%20%20used.add(p.toLowerCase())%3B%20return%20p%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20let%20bytes%20%3D%200%2C%20done%20%3D%200%2C%20blocked%20%3D%20false%3B%0A%20%20%20%20const%20total%20%3D%20pick.reduce((t%2C%20f)%20%3D%3E%20t%20%2B%20(f.size%20%7C%7C%200)%2C%200)%3B%0A%20%20%20%20const%20show%20%3D%20()%20%3D%3E%20status(%60Fetching%20%24%7Bdone%7D%2F%24%7Bpick.length%7D%20files%20%C2%B7%20%24%7Bkb(bytes)%20%7C%7C%20'0%20KB'%7D%24%7Btotal%20%3F%20'%20of%20'%20%2B%20kb(total)%20%3A%20''%7D%60)%3B%0A%20%20%20%20const%20one%20%3D%20async%20f%20%3D%3E%20%7B%0A%20%20%20%20%20%20let%20got%20%3D%200%3B%0A%20%20%20%20%20%20for%20(let%20attempt%20%3D%201%3B%20attempt%20%3C%3D%202%3B%20attempt%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20const%20e%20%3D%20await%20grab(f%2C%20n%20%3D%3E%20%7B%20got%20%2B%3D%20n%3B%20bytes%20%2B%3D%20n%3B%20show()%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20%20%20entries.push(%7B%20...e%2C%20path%3A%20pathOf(f)%2C%20updated%3A%20f.updated%20%7D)%3B%20zipped.add(f.id)%3B%20break%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20(err)%20%7B%0A%20%20%20%20%20%20%20%20%20%20bytes%20-%3D%20got%3B%20got%20%3D%200%3B%0A%20%20%20%20%20%20%20%20%20%20if%20(attempt%20%3D%3D%3D%202)%20%7B%20failed.push(f)%3B%20if%20(err%20instanceof%20TypeError)%20blocked%20%3D%20true%3B%20console.warn('%5Bslides%20zip%5D'%2C%20f.name%2C%20err)%3B%20%7D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20done%2B%2B%3B%20show()%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20status(%60Fetching%201%2F%24%7Bpick.length%7D%E2%80%A6%60)%3B%0A%20%20%20%20await%20one(pick%5B0%5D)%3B%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%2F%2F%20test%20the%20first%20one%20alone%0A%20%20%20%20if%20(!blocked)%20%7B%0A%20%20%20%20%20%20const%20q%20%3D%20pick.slice(1)%3B%0A%20%20%20%20%20%20await%20Promise.all(%5B1%2C%202%2C%203%2C%204%2C%205%5D.map(async%20()%20%3D%3E%20%7B%20while%20(q.length%20%26%26%20!blocked)%20await%20one(q.shift())%3B%20%7D))%3B%0A%20%20%20%20%7D%0A%20%20%20%20const%20saveOurs%20%3D%20()%20%3D%3E%20%7B%0A%20%20%20%20%20%20status(%60Packing%20%24%7Bentries.length%7D%20files%E2%80%A6%60)%3B%0A%20%20%20%20%20%20entries.sort((a%2C%20b)%20%3D%3E%20a.path.localeCompare(b.path%2C%20undefined%2C%20%7B%20numeric%3A%20true%20%7D))%3B%0A%20%20%20%20%20%20const%20url%20%3D%20URL.createObjectURL(makeZip(entries))%3B%0A%20%20%20%20%20%20save(url%2C%20zipName)%3B%20setTimeout(()%20%3D%3E%20URL.revokeObjectURL(url)%2C%20120000)%3B%0A%20%20%20%20%20%20status(%60Saved%20%24%7BzipName%7D%3A%20%24%7Bentries.length%7D%20files%2C%20%24%7Bkb(bytes)%7D.%60)%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20const%20listRest%20%3D%20why%20%3D%3E%20%7B%0A%20%20%20%20%20%20const%20rest%20%3D%20pick.filter(f%20%3D%3E%20!zipped.has(f.id))%3B%0A%20%20%20%20%20%20if%20(!rest.length)%20return%3B%0A%20%20%20%20%20%20%24('.help').innerHTML%20%3D%20%60%3Cb%3E%24%7Bentries.length%20%3F%20%60Zipped%20%24%7Bentries.length%7D.%20%60%20%3A%20''%7D%24%7Brest.length%7D%20file%24%7Brest.length%20%3E%201%20%3F%20's'%20%3A%20''%7D%20couldn't%20go%20in%20the%20zip%3C%2Fb%3E%20(%24%7Besc(why)%7D).%20Grab%20%24%7Brest.length%20%3E%201%20%3F%20'them'%20%3A%20'it'%7D%20one%20at%20a%20time%3A%3Cul%3E%60%20%2B%0A%20%20%20%20%20%20%20%20rest.map(f%20%3D%3E%20%60%3Cli%3E%3Ca%20href%3D%22%24%7Besc(dlUrl(f))%7D%22%3E%E2%AC%87%20%24%7Besc(f.name)%7D%3C%2Fa%3E%3C%2Fli%3E%60).join('')%20%2B%20'%3C%2Ful%3E'%3B%0A%20%20%20%20%20%20%24('.help').classList.add('show')%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20if%20(entries.length)%20%7B%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%2F%2F%20got%20some%20or%20all%3A%20save%20one%20zip%2C%20list%20anything%20missing%0A%20%20%20%20%20%20saveOurs()%3B%0A%20%20%20%20%20%20listRest('timed%20out%20or%20blocked%3B%20often%20a%20file%20locked%20until%20a%20later%20date')%3B%0A%20%20%20%20%7D%20else%20%7B%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%2F%2F%20got%20nothing%3A%20ask%20Canvas%20to%20build%20the%20zip%20itself%0A%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20status('Asking%20Canvas%20to%20build%20the%20zip%E2%80%A6')%3B%0A%20%20%20%20%20%20%20%20save(await%20canvasZip(pick)%2C%20zipName)%3B%0A%20%20%20%20%20%20%20%20status(%60Canvas%20zip%20for%20%24%7Bpick.length%7D%20files%20is%20downloading.%60)%3B%0A%20%20%20%20%20%20%7D%20catch%20(err)%20%7B%20status('')%3B%20listRest(err.message)%3B%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20btn.disabled%20%3D%20false%3B%0A%20%20%7D%0A%20%20%24('%5Bdata-a%3Ddl%5D').onclick%20%3D%20()%20%3D%3E%20%7B%20lastBatch%20%3D%20boxes().filter(b%20%3D%3E%20b.checked).map(b%20%3D%3E%20files.get(b.dataset.id))%3B%20run(lastBatch)%3B%20%7D%3B%0A%20%20refresh()%3B%0A%7D)()%3B%0A" onclick="event.preventDefault();alert('Drag this button up to your bookmarks bar instead of clicking it.')">⬇ Get slides</a><small>Canvas · drag me to your bookmarks bar</small></div>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr">your browser</span></div>
+        <div class="bar"><span class="chip">Canvas</span><span class="chip">Gmail</span><span class="chip new">⬇ Get transcripts</span></div>
+        <div class="body"><span class="drag">⬇ Get transcripts</span></div>
+      </div>
+      <div class="call warn"><b>Page updated?</b> Delete the old bookmarks and drag the new ones in.</div>
+      </div>
+    </div>
+
+    <div class="step" id="f2">
+      <div class="step-head"><div class="num">02</div><span class="who">Panopto</span><h3>Get the transcripts</h3></div>
+      <div>
+      <ol>
+        <li>Open your course's Panopto folder and wait for the list to load. (More than 25 lectures? Set <i>Results per page</i> to the max.)
+          <form class="row" id="f" style="margin-top:8px">
+            <input type="url" id="u" placeholder="Paste a Panopto or Canvas link to open it" required aria-label="Panopto or Canvas link">
+            <button class="solid" id="go" disabled>Open</button>
+          </form>
+          <div class="msg" id="m"></div></li>
+        <li>Click <b>⬇ Get transcripts</b>.</li>
+        <li>A zip downloads: one <code>.md</code> per lecture (with timestamps) and one combined file.</li>
+      </ol>
+      </div>
+    </div>
+
+    <div class="step" id="f3">
+      <div class="step-head"><div class="num">03</div><span class="who">Canvas</span><h3>Get the slides</h3></div>
+      <div>
+      <ol>
+        <li>Open any page in the course on Canvas.</li>
+        <li>Click <b>⬇ Get slides</b>. A list of every course file pops up.</li>
+        <li>Pick <b>Best version</b> (recommended), <b>Only PPTX</b> or <b>Only PDF</b>, then press <b>Download zip</b>.</li>
+        <li>One zip downloads with all the files in it. Keep the tab open until it does (big courses take a minute).</li>
+      </ol>
+      <div class="dm" data-demo="slides" data-title="Watch: Get slides, start to finish"></div>
+      <div class="call"><b>PPTX vs PDF:</b> PPTX includes text hidden behind click-to-reveal animations, so it's better for Claude. PDF is better for GoodNotes.</div>
+      <a class="next" href="#study"><span><b>Got the zips. Now what?</b><small>Turn your lectures into a study buddy in Claude, ChatGPT or NotebookLM.</small></span><span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="faqs">
+    <details class="faq"><summary>Something not working?</summary>
+      <ul>
+        <li><b>Nothing happens:</b> reload the page, wait for it to load, then click again. Safari is fussy, so use Chrome.</li>
+        <li><b>"No recordings found":</b> you're not on a Panopto folder, or it hasn't loaded yet.</li>
+        <li><b>Lectures "without captions":</b> Panopto hasn't made them yet. Try again tomorrow.</li>
+        <li><b>Some files missing from the zip:</b> they're listed in the pop-up with a ⬇ link each. Usually they're locked until a later date.</li>
+        <li><b>No files on Canvas:</b> the prof hosts slides elsewhere. Check "External links" in the pop-up.</li>
+      </ul>
+    </details>
+    <details class="faq"><summary>Have .srt caption files? Convert them here</summary>
+      <div class="drop" id="drop" tabindex="0">Drop .srt files here, or click to choose<input type="file" id="pick" accept=".srt,.vtt,.txt" multiple hidden></div>
+    </details>
+    <details class="faq"><summary>Is it safe?</summary>
+      <p>The buttons run inside your own logged-in Panopto or Canvas tab and use their built-in download links. They never see your password, and nothing is sent to this site.</p>
+    </details>
+    </div>
+  </section>
+
+  <section id="p-study" class="main" role="tabpanel" aria-labelledby="t-study" hidden>
+    <p class="intro">Put your transcripts and slides into one AI project, have it build a <b>Lecture Context</b> doc that lines up what the prof said with what was on screen, then study against that.</p>
+
+    <div class="step">
+      <div class="step-head"><div class="num">01</div><h3>Unzip both downloads</h3></div>
+      <div>
+      <ol>
+        <li>Double-click the transcripts zip and the slides zip.</li>
+        <li>You'll upload the <code>.md</code> transcripts (or just <code>_ALL_TRANSCRIPTS.md</code>) and the slide files. AI apps can't open zips.</li>
+      </ol>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="num">02</div><h3>Make a project for the course</h3><p class="hint">Pick the app you use.</p></div>
+      <div>
+      <div class="ptabs" role="tablist" aria-label="Pick your app">
+        <button type="button" role="tab" data-plat="claude">Claude</button>
+        <button type="button" role="tab" data-plat="chatgpt">ChatGPT</button>
+        <button type="button" role="tab" data-plat="notebooklm">Gemini / NotebookLM</button>
+      </div>
+      <div class="ppanel" data-for="claude">
+        <ol>
+          <li>On claude.ai, open <b>Projects</b> → <b>Create project</b>. Name it after the course.</li>
+          <li>Add the transcripts and slides to the project's files.</li>
+          <li>A <code>.pptx</code> won't upload or is too big? Use the PDF version of that deck.</li>
+        </ol>
+        <div class="dm" data-demo="claude" data-title="Watch: set up a Claude project"></div>
+      </div>
+      <div class="ppanel" data-for="chatgpt" hidden>
+        <ol>
+          <li>In the sidebar, click <b>New project</b>. Name it after the course.</li>
+          <li>Add files: start with <code>_ALL_TRANSCRIPTS.md</code>, then the slides.</li>
+          <li>The file limit depends on your plan. If you hit it, start with the lectures for your next exam.</li>
+        </ol>
+        <div class="dm" data-demo="chatgpt" data-title="Watch: set up a ChatGPT project"></div>
+      </div>
+      <div class="ppanel" data-for="notebooklm" hidden>
+        <ol>
+          <li><b>NotebookLM:</b> click <b>Create new</b>, then add the transcripts and slide PDFs as sources.</li>
+          <li><b>Gemini:</b> make a new <b>Gem</b> and add the same files as its knowledge.</li>
+          <li>Both read PDFs best, so pick <b>Only PDF</b> when you grab the slides.</li>
+        </ol>
+        <div class="dm" data-demo="notebooklm" data-title="Watch: set up a NotebookLM notebook"></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="num">03</div><h3>Build the lecture context</h3></div>
+      <div>
+      <ol>
+        <li>Start a new chat inside the project and paste this prompt. Swap in your course code.</li>
+        <li>Say <b>"next"</b> after each reply until every lecture is done.</li>
+      </ol>
+      <div class="prompt">
+        <button class="copy" type="button" data-copy="p1">Copy prompt</button>
+<pre id="p1">You're my study partner for [COURSE CODE]. This project has two kinds of files:
+- Lecture transcripts (.md, one per lecture, plus _ALL_TRANSCRIPTS.md): what the prof actually said, with timestamps.
+- Lecture slides (.pptx or .pdf): what was on screen.
+
+Build me a "Lecture Context" document by cross-referencing the two. Go lecture by lecture, in order. For each lecture:
+
+1. Title and date, plus the slide file and transcript it matches.
+2. Key ideas: the main concepts in plain language, combining the slide wording with how the prof explained them.
+3. Said in class but not on the slides: examples, warnings and "this will be on the exam" moments, with the transcript timestamp.
+4. On the slides but barely explained: things I should review myself.
+5. Terms: a short glossary of new definitions.
+6. Connections: where this lecture builds on or comes back to other lectures.
+7. Three likely exam questions with short answers.
+
+Rules:
+- Use only these files. If the slides and transcript disagree, show both and flag it.
+- If you can't match a transcript to a slide deck, say so instead of guessing.
+- Format it in Markdown with a "## Lecture N: Title" heading per lecture.
+- Do 4 lectures per reply, then stop and wait for me to say "next".</pre>
+      </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="num">04</div><h3>Save it back into the project</h3></div>
+      <div>
+      <ol>
+        <li>Copy each reply into one file called <code>Lecture Context.md</code> (any text editor works).</li>
+        <li data-for="claude">Add that file to the Claude project's files. Every new chat in the project now starts with it.</li>
+        <li data-for="chatgpt" hidden>Add that file to the ChatGPT project's files. Every new chat in the project now starts with it.</li>
+        <li data-for="notebooklm" hidden><b>NotebookLM:</b> <b>Add source</b> → <b>Copied text</b>, and paste it in. <b>Gemini:</b> put it in a Google Doc and add that to the Gem.</li>
+        <li>New lectures? Grab them, run the prompt for just those, and paste the result onto the end of the file.</li>
+      </ol>
+      <div class="call"><b>Why bother?</b> The AI now answers from your prof's own words and slides, cross-referenced, instead of guessing from the whole internet.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><div class="num">05</div><h3>Then study with it</h3><p class="hint">Example questions. Click one to copy it.</p></div>
+      <div>
+      <ul class="tries">
+        <li><button type="button" class="q">“Quiz me on Lecture 6, one question at a time. Don't show the answer until I reply.”</button></li>
+        <li><button type="button" class="q">“Make a one-page cheat sheet for Midterm 2 (Lectures 8–14).”</button></li>
+        <li><button type="button" class="q">“What did the prof stress most this term? Give timestamps.”</button></li>
+        <li><button type="button" class="q">“Explain [concept] the way the prof did, then give me a harder example.”</button></li>
+        <li><button type="button" class="q">“Which lectures connect to [topic]? Walk me through how the idea builds.”</button></li>
+      </ul>
+      <a class="next" href="#files"><span><b>Need the files first?</b><small>Back to the transcript and slide buttons.</small></span><span class="arr" aria-hidden="true">←</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Lecture<span class="red">—</span>Grabber</span><span>Runs in your browser. No data collected.</span></footer>
+
+<script>
+// ---------- Tabs ----------
+const tabs={files:document.getElementById('p-files'),study:document.getElementById('p-study')};
+function show(){
+  const k=location.hash==='#study'?'study':'files';
+  for(const [n,el] of Object.entries(tabs)){el.hidden=n!==k;document.getElementById('t-'+n).setAttribute('aria-selected',n===k);}
+  if(location.hash==='#study'||location.hash==='#files'){const t=document.querySelector('.tabs'),y=tabs[k].getBoundingClientRect().top+scrollY-t.offsetHeight-36;if(scrollY>y)scrollTo({top:y,behavior:'smooth'});}
+}
+addEventListener('hashchange',show);show();
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+  const txt=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓';}
+  catch{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Press Cmd+C';}
+  setTimeout(()=>b.textContent='Copy prompt',2000);
+});
+
+// ---------- App picker (Claude / ChatGPT / Gemini-NotebookLM) ----------
+function pickPlat(k){
+  document.querySelectorAll('.ptabs [data-plat]').forEach(b=>b.setAttribute('aria-selected',b.dataset.plat===k));
+  document.querySelectorAll('#p-study [data-for]').forEach(el=>el.hidden=el.dataset.for!==k);
+  try{localStorage.setItem('lg-plat',k)}catch{}
+}
+document.querySelectorAll('.ptabs [data-plat]').forEach(b=>b.onclick=()=>pickPlat(b.dataset.plat));
+let savedPlat='claude';try{savedPlat=localStorage.getItem('lg-plat')||'claude'}catch{}
+pickPlat(['claude','chatgpt','notebooklm'].includes(savedPlat)?savedPlat:'claude');
+document.querySelectorAll('.q').forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(b.textContent.replace(/^“|”$/g,''));b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1600);}catch{}
+});
+
+// ---------- Walkthrough player ----------
+// Each scene: {cap, html, top?, click?, type?:[sel,text], wait?}. The cursor glides to `click`, rings, then the next scene shows.
+const CUR='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7.2-5.6 1.3 3.3 6.4-2.4 1.2-3.3-6.4L3.8 16z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const chrome=(url,bm)=>`<div class="dm-chrome"><i></i><i></i><i></i><span class="dm-addr">${url}</span></div>`+(bm?`<div class="dm-bmbar"><span>Canvas</span><span>Gmail</span><span class="hot" id="bm">⬇ Get slides</span></div>`:'');
+const canvasPage=`<div class="m-pad"><div class="m-h">PSYC 101 · Modules</div>
+  <div class="m-grp">Lecture 2 – Introduction to Psychology</div><div class="m-row">📄 Lecture 1 – Prologue.pptx</div>
+  <div class="m-grp">Lecture 3 – History of Psych &amp; Research Methods 1</div><div class="m-row">📄 Research Methods 1.pptx</div><div class="m-row">📄 Research Methods 1.pdf</div>
+  <div class="m-grp">Lecture 4 – Research Methods 2</div><div class="m-row">📄 Research Methods 2.pptx</div></div>`;
+const fileRows=(t)=>[
+  ['Lecture 2 – Introduction to Psychology'],['Lecture 1 – Prologue.pptx','PPTX · 29.3 MB',1],['Lecture 1 – Prologue.pdf','PDF · 8.1 MB',0],
+  ['Lecture 3 – Research Methods 1'],['Research Methods 1.pptx','PPTX · 14.8 MB',1],['Research Methods 1.pdf','PDF · 4.4 MB',0],
+  ['Lecture 4 – Research Methods 2'],['Research Methods 2.pptx','PPTX · 12.0 MB',1],['Syllabus handout.pdf','PDF · 0.3 MB',0]
+].map(x=>x.length===1?`<div class="m-grp">${x[0]}</div>`:`<div class="m-row"><span class="ck ${t==='best'?(x[2]?'on':''):t==='all'?'on':''}"></span>${x[0]}<span class="mt">${x[1]}</span></div>`).join('');
+const modal=(t,status,btn)=>`<div class="m-modal"><header>Course files <span>×</span></header>
+  <div class="m-tools"><span class="m-btn" id="best">Best version</span><span class="m-btn">Only PPTX</span><span class="m-btn">Only PDF</span><span class="m-btn ${btn?'blue':'pri'}" id="dl">${btn||'Download zip'}</span></div>
+  <div class="m-list">${fileRows(t)}</div><div class="m-status">${status||''}</div></div>`;
+const app=(brand,items,sel,main)=>`<div class="m-app"><div class="m-side"><div class="brand">${brand}</div>${items.map((x,i)=>`<div class="${i===sel?'sel':''}" id="s${i}">${x}</div>`).join('')}</div><div class="m-main">${main}</div></div>`;
+const files=['_ALL_TRANSCRIPTS.md','Lecture 1 – Prologue.pptx','Research Methods 1.pptx','Research Methods 2.pptx'];
+const fileList=n=>`<div class="m-files">${files.slice(0,n).map((f,i)=>`<div class="m-file" style="animation-delay:${i*.15}s"><b>${f.split('.').pop().toUpperCase()}</b>${f}</div>`).join('')}</div>`;
+const PROMPT='You\'re my study partner for PSYC 101. Build me a "Lecture Context" document…';
+const REPLY='<b>## Lecture 1: Prologue (Sep 15)</b><br>Matches: Lecture 1 – Prologue.pptx · transcript 2026-09-15<br><b>Said in class, not on slides:</b> "know the 4 goals of psychology for the midterm" (12:40)…';
+
+const DEMOS={
+ slides:{label:'Get slides',url:'canvas.ubc.ca/courses/…/modules',bm:1,scenes:[
+  {cap:'Open any page in your course on Canvas, then click ⬇ Get slides in your bookmarks bar.',html:canvasPage,click:'#bm'},
+  {cap:'A list of every course file pops up, grouped by module.',html:canvasPage+modal('none','Looking through the course… found 46 files'),wait:1200,click:'#best'},
+  {cap:'Best version ticks one copy of each deck (PPTX when there is one) and skips handouts.',html:canvasPage+modal('best','',`Download 21 as zip`),click:'#dl'},
+  {cap:'It fetches each file and shows progress. Keep the tab open.',html:canvasPage+modal('best','Fetching 7/21 files · 82 MB of 232 MB<div class="m-bar"><i></i></div>','Download 21 as zip'),wait:2600},
+  {cap:'One zip lands in your Downloads, every deck at the top level.',html:canvasPage+modal('best','Saved PSYC_V 101 slides.zip: 21 files, 232 MB.','Download 21 as zip')+'<div class="m-dl">⬇ <b>PSYC_V 101 slides.zip</b><br><span style="color:#888">232 MB · Done</span></div>',wait:2600}]},
+ claude:{label:'Claude',url:'claude.ai',scenes:[
+  {cap:'On claude.ai, open Projects from the sidebar.',html:app('Claude',['New chat','Chats','Projects'],0,'<div class="m-h">Good evening</div><div class="m-chat"><span class="t" data-ph="How can I help?"></span></div>'),click:'#s2'},
+  {cap:'Click Create project.',html:app('Claude',['New chat','Chats','Projects'],2,'<div class="m-h">Projects <span class="m-btn pri" id="np" style="float:right">+ Create project</span></div><div style="color:#888;font-size:12px">No projects yet</div>'),click:'#np'},
+  {cap:'Name it after the course and create it.',html:app('Claude',['New chat','Chats','Projects'],2,'<div class="m-h">Create a project</div><div class="m-label">Name</div><div class="m-field" id="nm"></div><div class="m-label">What are you working on?</div><div class="m-field tall">Studying for PSYC 101 finals</div><span class="m-btn pri" id="go">Create project</span>'),type:['#nm','PSYC 101'],click:'#go'},
+  {cap:'In the project\'s files panel, click + and upload the unzipped transcripts and slides.',html:app('Claude',['New chat','Chats','Projects'],2,'<div class="m-cols"><div><div class="m-h">PSYC 101</div><div class="m-chat" style="position:static;margin-top:120px"><span class="t" data-ph="Start a chat in this project"></span></div></div><div class="m-card"><b>Files</b> <span class="m-btn" id="add" style="float:right">+</span><div id="fl"></div></div></div>'),click:'#add'},
+  {cap:'Files added. Paste the Lecture Context prompt into a new chat in the project.',html:app('Claude',['New chat','Chats','Projects'],2,'<div class="m-cols"><div><div class="m-h">PSYC 101</div><div class="m-chat" style="position:static;margin-top:120px"><span class="t" id="ct" data-ph="Start a chat in this project"></span><span class="m-btn pri" id="send">↑</span></div></div><div class="m-card"><b>Files</b>'+fileList(4)+'</div></div>'),type:['#ct',PROMPT],click:'#send'},
+  {cap:'Save the reply as Lecture Context.md and add it to the project\'s files too.',html:app('Claude',['New chat','Chats','Projects'],2,'<div class="m-h">PSYC 101</div><div class="m-reply">'+REPLY+'</div><span class="m-btn blue" style="margin-top:10px" id="sv">+ Add Lecture Context.md to project</span>'),click:'#sv',wait:1800}]},
+ chatgpt:{label:'ChatGPT',url:'chatgpt.com',scenes:[
+  {cap:'In the sidebar, click New project.',html:app('ChatGPT',['New chat','Search chats','+ New project','Chats'],0,'<div class="m-h" style="text-align:center;margin-top:60px">What can I help with?</div><div class="m-chat"><span class="t" data-ph="Ask anything"></span></div>'),click:'#s2'},
+  {cap:'Name it after the course and create it.',html:app('ChatGPT',['New chat','Search chats','+ New project','Chats'],2,'<div class="m-h">Create project</div><div class="m-label">Project name</div><div class="m-field" id="nm"></div><span class="m-btn pri" id="go">Create project</span>'),type:['#nm','PSYC 101'],click:'#go'},
+  {cap:'Open the project\'s files and add _ALL_TRANSCRIPTS.md plus the slides.',html:app('ChatGPT',['New chat','Search chats','📁 PSYC 101','Chats'],2,'<div class="m-h">📁 PSYC 101 <span class="m-btn" id="add" style="float:right">Add files</span></div><div class="m-chat"><span class="t" data-ph="New chat in PSYC 101"></span></div>'),click:'#add'},
+  {cap:'With the files in, paste the Lecture Context prompt into a new chat in the project.',html:app('ChatGPT',['New chat','Search chats','📁 PSYC 101','Chats'],2,'<div class="m-h">📁 PSYC 101 <span style="float:right;font-size:12px;color:#888">4 files</span></div>'+fileList(4)+'<div class="m-chat"><span class="t" id="ct" data-ph="New chat in PSYC 101"></span><span class="m-btn pri" id="send">↑</span></div>'),type:['#ct',PROMPT],click:'#send'},
+  {cap:'Save the reply as Lecture Context.md and add it to the project\'s files.',html:app('ChatGPT',['New chat','Search chats','📁 PSYC 101','Chats'],2,'<div class="m-h">📁 PSYC 101</div><div class="m-reply">'+REPLY+'</div><span class="m-btn blue" style="margin-top:10px" id="sv">Add files → Lecture Context.md</span>'),click:'#sv',wait:1800}]},
+ notebooklm:{label:'NotebookLM',url:'notebooklm.google.com',scenes:[
+  {cap:'Click Create new to start a notebook for the course.',html:'<div class="m-pad"><div class="m-h">Welcome to NotebookLM</div><span class="m-btn pri" id="np">+ Create new</span><div style="margin-top:14px;color:#888;font-size:12px">Recent notebooks</div></div>',click:'#np'},
+  {cap:'Upload the transcripts and the slide PDFs as sources.',html:'<div class="m-pad"><div class="m-h">Add sources</div><div class="m-card" style="text-align:center;padding:26px;border-style:dashed">Drag files here or <span class="m-btn blue" id="up">Upload</span><div style="color:#888;font-size:11px;margin-top:6px">PDF, .txt, Markdown, audio, Google Docs and Slides…</div></div></div>',click:'#up'},
+  {cap:'Your sources sit on the left. Paste the Lecture Context prompt into the chat.',html:'<div class="m-cols" style="padding:10px"><div class="m-card"><b>Sources</b>'+fileList(4).replace(/pptx/g,'pdf').replace(/PPTX/g,'PDF')+'</div><div style="position:relative"><b>Chat</b><div class="m-chat" style="left:0;right:0;bottom:0"><span class="t" id="ct" data-ph="Start typing…"></span><span class="m-btn pri" id="send">→</span></div></div></div>',type:['#ct',PROMPT],click:'#send'},
+  {cap:'Save the reply, then Add source → Copied text and paste it in. (Gemini: put it in a Google Doc and add that to your Gem.)',html:'<div class="m-cols" style="padding:10px"><div class="m-card"><b>Sources</b> <span class="m-btn" id="add" style="float:right">+ Add</span>'+fileList(4).replace(/pptx/g,'pdf').replace(/PPTX/g,'PDF')+'</div><div><b>Chat</b><div class="m-reply">'+REPLY+'</div><span class="m-btn" style="margin-top:8px">📌 Save to note</span></div></div>',click:'#add'},
+  {cap:'Your Lecture Context is now a source every answer can use.',html:'<div class="m-cols" style="padding:10px"><div class="m-card"><b>Sources</b><div class="m-files"><div class="m-file"><b>TXT</b>Lecture Context</div></div>'+fileList(4).replace(/pptx/g,'pdf').replace(/PPTX/g,'PDF')+'</div><div><b>Chat</b><div class="m-reply">Ask about any lecture. Answers cite your transcripts and slides.</div></div></div>',wait:2400}]}
+};
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.dm[data-demo]').forEach(box=>{
+  const keys=box.dataset.demo.split(' ');
+  box.innerHTML=`<div class="dm-top"><span class="dm-title">${box.dataset.title}</span>${keys.length>1?`<span class="dm-pick">${keys.map(k=>`<button type="button" data-k="${k}">${DEMOS[k].label}</button>`).join('')}</span>`:''}<button type="button" class="dm-ctl" data-play>Pause</button></div>
+    <div class="dm-stage"><div class="dm-win"><div class="dm-head"></div><div class="dm-screen"></div><div class="dm-ring"></div><div class="dm-cur">${CUR}</div></div></div>
+    <ol class="dm-steps"></ol><div class="dm-foot">Simplified mock-up. The real ${keys.length>1?'apps':'pop-up'} may look a little different.</div>`;
+  const win=box.querySelector('.dm-win'),head=box.querySelector('.dm-head'),scr=box.querySelector('.dm-screen'),cur=box.querySelector('.dm-cur'),ring=box.querySelector('.dm-ring'),steps=box.querySelector('.dm-steps'),play=box.querySelector('[data-play]');
+  let key=keys[0],i=0,run=0,paused=reduce,visible=false;
+  play.textContent=paused?'Play':'Pause';
+  const setKey=k=>{key=k;i=0;box.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const d=DEMOS[k];
+    head.innerHTML=chrome(d.url,d.bm);steps.innerHTML=d.scenes.map(x=>`<li>${x.cap}</li>`).join('');
+    steps.querySelectorAll('li').forEach((li,n)=>li.onclick=()=>{i=n;go();});go();};
+  const at=el=>{const a=el.getBoundingClientRect(),b=win.getBoundingClientRect();return[a.left-b.left+Math.min(a.width*.5,40),a.top-b.top+a.height*.55];};
+  async function go(){
+    const me=++run,d=DEMOS[key],sc=d.scenes[i];
+    scr.style.setProperty('--top',head.offsetHeight+'px');
+    scr.innerHTML=sc.html;steps.querySelectorAll('li').forEach((li,n)=>li.classList.toggle('on',n===i));
+    if(paused)return;
+    await sleep(700);if(me!==run)return;
+    if(sc.type){const el=scr.querySelector(sc.type[0]);if(el){const [x,y]=at(el);cur.style.left=x+'px';cur.style.top=y+'px';await sleep(800);
+      for(let c=1;c<=sc.type[1].length;c+=Math.max(1,Math.round(sc.type[1].length/40))){if(me!==run)return;el.textContent=sc.type[1].slice(0,c);await sleep(35);}el.textContent=sc.type[1];await sleep(300);}}
+    if(sc.click){const el=scr.querySelector(sc.click);if(el){const [x,y]=at(el);cur.style.left=x+'px';cur.style.top=y+'px';await sleep(850);if(me!==run)return;
+      ring.style.left=x+'px';ring.style.top=y+'px';ring.classList.remove('go');void ring.offsetWidth;ring.classList.add('go');el.classList.add('flash');await sleep(550);}}
+    await sleep(sc.wait||500);if(me!==run)return;
+    i=(i+1)%d.scenes.length;if(i===0)await sleep(1200);if(me!==run||!visible)return;go();
+  }
+  play.onclick=()=>{paused=!paused;play.textContent=paused?'Play':'Pause';if(!paused)go();else run++;};
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>setKey(b.dataset.k));
+  new IntersectionObserver(([e])=>{const was=visible;visible=e.isIntersecting;if(visible&&!was&&!paused)go();if(!visible)run++;}).observe(box);
+  setKey(key);
+});
+
+// ---------- Paste box ----------
+const u=document.getElementById('u'),go=document.getElementById('go'),m=document.getElementById('m');
+function check(){
+  let ok=false,msg='';
+  try{const x=new URL(u.value.trim());ok=/panopto\.|canvas|instructure/i.test(x.hostname);if(!ok&&u.value)msg="That doesn't look like a Panopto or Canvas link.";}
+  catch{if(u.value.trim())msg='Paste a full link starting with https://';}
+  go.disabled=!ok;m.textContent=msg;m.className='msg'+(msg?' err':'');
+}
+u.addEventListener('input',check);
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault();window.open(u.value.trim(),'_blank','noopener');
+  m.className='msg';m.textContent='Opened in a new tab. Once it loads, click '+(/panopto/i.test(u.value)?'“Get transcripts”':'“Get slides”')+' in your bookmarks bar.';
+});
+
+// ---------- SRT → Markdown ----------
+const fmt=s=>{const h=Math.floor(s/3600),mi=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(mi).padStart(2,'0'):mi)+':'+String(x).padStart(2,'0')};
+function srtToMd(srt){
+  const segs=[];
+  for(const b of srt.replace(/\r/g,'').split(/\n\n+/)){
+    const L=b.split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)continue;
+    const t=L[i].match(/(\d+):(\d+):(\d+)/)||L[i].match(/()(\d+):(\d+)/);
+    const s=(+t[1]||0)*3600+(+t[2])*60+(+t[3]);
+    const txt=L.slice(i+1).join(' ').replace(/<[^>]+>/g,'').replace(/\[Auto-generated transcript[^\]]*\]/i,'').trim();
+    if(txt)segs.push({s,txt});
+  }
+  const P=[];let c=null;for(const g of segs){if(!c||g.s-c.s>=120)P.push(c={s:g.s,t:[]});c.t.push(g.txt);}
+  return P.map(p=>`**[${fmt(p.s)}]** ${p.t.join(' ')}`).join('\n\n');
+}
+const drop=document.getElementById('drop'),pick=document.getElementById('pick');
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();};
+function zip(files){ // [{name,text}] -> store-only zip, so several files are still one download
+  const enc=new TextEncoder(),T=new Int32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c;});
+  const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0;};
+  const P=[],C=[];let off=0;
+  for(const f of files){const n=enc.encode(f.name),d=enc.encode(f.text),k=crc(d),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,k,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,k,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    P.push(h,n,d);C.push(c,n);off+=30+n.length+d.length;}
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,C.reduce((t,p)=>t+p.byteLength,0),true);e.setUint32(16,off,true);
+  return new Blob([...P,...C,e],{type:'application/zip'});
+}
+async function handle(list){
+  const out=[];
+  for(const f of list){const base=f.name.replace(/\.(srt|vtt|txt)$/i,'');out.push({name:base+'.md',text:`# ${base}\n\n${srtToMd(await f.text())}\n`});}
+  if(out.length===1)save(new Blob([out[0].text],{type:'text/markdown'}),out[0].name);
+  else if(out.length)save(zip(out),'transcripts.zip');
+}
+drop.onclick=()=>pick.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click();}};pick.onchange=()=>handle(pick.files);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');handle(e.dataTransfer.files)};
+
+</script>
+</body>
+</html>
