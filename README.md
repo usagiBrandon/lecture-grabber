@@ -1,4 +1,8 @@
-# Lecture and transcript grabber because i skip all my classes 
+<p align="center"><img src="logo/zip.png" width="140" alt="Lecture Grabber cat logo"></p>
+
+# Lecture and transcript grabber because i skip all my classes
+
+Live site: https://usagibrandon.github.io/lecture-grabber/
 
 https://usagibrandon.github.io/lecture-grabber/
 
