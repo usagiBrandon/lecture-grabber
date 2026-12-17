@@ -2,9 +2,9 @@
 
 https://usagibrandon.github.io/lecture-grabber/
 
-Two bookmark buttons and nothing else:
+just two buttons that live on your bookmarks tab:
 
-- **Get transcripts** (Panopto): every lecture's captions as Markdown, in one zip.
-- **Get slides** (Canvas): every course file you pick, in one zip.
+1.  **Get transcripts** (Panopto): every lecture's captions as Markdown, in one zip.
+2.  **Get slides** (Canvas): every course file you pick, in one zip.
 
 Everything runs in your own browser. Nothing is collected. To edit, change files in `src/` and run `node build.js`.
