@@ -1,4 +1,4 @@
-# Lecture Grabber (barebones)
+# Lecture and transcript grabber because i skip all my classes 
 
 Two bookmark buttons and nothing else:
 
