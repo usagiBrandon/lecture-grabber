@@ -1,4 +1,4 @@
-<p align="center"><img src="logo/zip.png" width="140" alt="Lecture Grabber cat logo"></p>
+<p align="center"><img src="logo/banner.png" width="100%" alt="Lecture Grabber: i made this so i can skip class"></p>
 
 # Lecture and transcript grabber because i skip all my classes
 
