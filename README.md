@@ -2,8 +2,6 @@
 
 # Lecture and transcript grabber because i skip all my classes
 
-Live site: https://usagibrandon.github.io/lecture-grabber/
-
 https://usagibrandon.github.io/lecture-grabber/
 
 just two buttons that live on your bookmarks tab:
