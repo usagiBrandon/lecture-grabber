@@ -7,7 +7,8 @@
  *   2. Open the browser console (Mac: Cmd+Option+J in Chrome, Cmd+Option+C in Safari),
  *      paste this whole file, press Enter.
  *      (Or use the bookmarklet version: click it while on the folder page.)
- *   3. A zip downloads: one Markdown file per lecture + one combined file.
+ *   3. Tick the box on the pop-up about course rules, then press Get transcripts.
+ *   4. A zip downloads: one Markdown file per lecture + one combined file.
  *
  * HOW IT WORKS
  *   - Every recording link on the page contains its session id (Viewer.aspx?id=...).
@@ -37,6 +38,50 @@
       ? 'No recordings found on this page. Open a Panopto folder (or a single lecture) and wait for the list to load, then try again.'
       : 'This only works on a Panopto page. Open your Panopto folder first, then click the bookmark.');
     return;
+  }
+
+  // ---------- 1b. Disclaimer: must be accepted before anything downloads ----------
+  if (!DRY_RUN) {
+    const ok = await new Promise(done => {
+      document.getElementById('__lg_gate')?.remove();
+      const host = document.createElement('div'); host.id = '__lg_gate';
+      const root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = `<style>
+        .bg{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+        .card{background:#fff;color:#1b1b1a;max-width:470px;width:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+        .top{background:#0055b7;color:#fff;padding:16px 20px;font-weight:700;font-size:17px}
+        .body{padding:16px 20px 6px}
+        p{margin:0 0 10px} ul{margin:0 0 12px;padding-left:20px} li{margin:0 0 6px}
+        label{display:flex;gap:10px;align-items:flex-start;background:#f2f6fb;border-radius:8px;padding:10px 12px;margin:4px 0 14px;cursor:pointer;font-weight:600}
+        input{margin-top:4px;width:16px;height:16px;accent-color:#0055b7}
+        .row{display:flex;gap:10px;justify-content:flex-end;padding:0 20px 18px}
+        button{font:600 15px system-ui,-apple-system,sans-serif;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid #ccc;background:#fff;color:#1b1b1a}
+        button.go{background:#0055b7;border-color:#0055b7;color:#fff}
+        button.go:disabled{opacity:.4;cursor:default}
+      </style>
+      <div class="bg"><div class="card" role="dialog" aria-modal="true" aria-labelledby="t">
+        <div class="top" id="t">Before you grab these transcripts</div>
+        <div class="body">
+          <p>Lecture recordings and transcripts belong to your prof and university. They're for <b>your own studying</b>.</p>
+          <ul>
+            <li><b>Check your syllabus</b> for rules on recordings, sharing course materials and AI tools.</li>
+            <li><b>Not sure? Ask your prof or TA</b> before uploading transcripts to ChatGPT, Claude, NotebookLM or anything similar.</li>
+            <li><b>Don't share or post them</b> (group chats, Drive folders, course-note sites).</li>
+          </ul>
+          <label><input type="checkbox"> I've checked my course's rules and will only use these for my own study.</label>
+        </div>
+        <div class="row"><button class="no">Cancel</button><button class="go" disabled>Get transcripts</button></div>
+      </div></div>`;
+      document.body.appendChild(host);
+      const $ = q => root.querySelector(q), go = $('.go');
+      $('input').onchange = e => { go.disabled = !e.target.checked; };
+      const end = v => { host.remove(); done(v); };
+      go.onclick = () => end(true);
+      $('.no').onclick = () => end(false);
+      root.addEventListener('keydown', e => { if (e.key === 'Escape') end(false); });
+      $('input').focus();
+    });
+    if (!ok) return;
   }
 
   // ---------- 2. Helpers ----------
